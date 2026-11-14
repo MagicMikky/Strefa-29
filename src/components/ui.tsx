@@ -120,7 +120,7 @@ export function TacticalMark({ compact = false }: { compact?: boolean }) {
 export function CtaBand({
   eyebrow = "Gotowi wejść do gry?",
   title = "Najpierw sprawdźmy, co pasuje do Twojej ekipy.",
-  body = "Podaj preferowany termin i liczbę graczy. To zapytanie — obsługa potwierdzi dostępność i cenę przed ustaleniem wizyty.",
+  body = "Wybierz termin w kalendarzu. Rezerwacja zajmie pojemność slotu, a pracownik potwierdzi wizytę e-mailem.",
   phoneHref,
   phoneLabel,
 }: {
@@ -139,7 +139,7 @@ export function CtaBand({
           <p>{body}</p>
         </div>
         <div className="button-row">
-          <ButtonLink href="/zapytaj-o-termin" variant="light">Zapytaj o wolny termin</ButtonLink>
+          <ButtonLink href="/rezerwacja" variant="light">Zarezerwuj termin</ButtonLink>
           {phoneHref && phoneLabel ? (
             <a className="button button--ghost" href={phoneHref}>
               <span>{phoneLabel}</span>

@@ -38,7 +38,7 @@ export function fallbackSiteCopy(): SiteCopy {
       faq: {
         title: "Najczęstsze pytania",
         description:
-          "Odpowiedzi na najczęstsze pytania o Paintball Strefa 29: zapytania o termin, liczba graczy, czas wizyty, ubiór, pogoda, osoby niepełnoletnie, zaplecze i płatność.",
+          "Odpowiedzi na pytania o rezerwacje Paintball Strefa 29: terminy, liczba graczy, czas wizyty, ubiór, pogoda i płatność.",
       },
       oferta: {
         title: "Oferta i pole paintballowe",
@@ -48,7 +48,7 @@ export function fallbackSiteCopy(): SiteCopy {
       cennik: {
         title: "Cennik i pakiety",
         description:
-          "Warianty gry na polu Paintball Strefa 29. Cenę potwierdza obsługa, a strona nie przyjmuje płatności ani nie tworzy rezerwacji.",
+          "Warianty gry na polu Paintball Strefa 29. Cenę potwierdza obsługa; termin można zarezerwować w kalendarzu bez płatności online.",
       },
     },
     faq: faqItems.map((item) => ({ question: item.question, answer: item.answer })),

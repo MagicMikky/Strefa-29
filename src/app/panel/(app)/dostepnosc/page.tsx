@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AvailabilityCalendar } from "@/components/availability-calendar";
-import { warsawDate } from "@/lib/availability/model";
+import { warsawDate, warsawTime } from "@/lib/availability/model";
 import { checkoutReadiness } from "@/lib/business/checkout-gate";
 import { getPublicBusiness } from "@/lib/business/public";
 import { getPublicConfirmedSlots } from "@/lib/confirmed-slots/public";
@@ -53,6 +53,7 @@ export default async function PanelAvailabilityPage() {
           slotDurationMinutes: settings.slotDurationMinutes,
         }}
         today={warsawDate()}
+        currentTime={warsawTime()}
       />
     </section>
   );

@@ -22,6 +22,6 @@ test.describe("public pages", () => {
     await nav.getByRole("link", { name: "Cennik" }).click();
     await expect(page).toHaveURL(/\/cennik$/);
     await page.getByRole("link", { name: "Poproś o wycenę" }).click();
-    await expect(page).toHaveURL(/\/zapytaj-o-termin/);
+    await expect(page).toHaveURL(/\/rezerwacja/);
   });
 });

@@ -16,8 +16,8 @@ describe("site copy", () => {
     if (!result.ok) return;
     const shown = packagesForDisplay(result.value);
     expect(shown.map((item) => item.price)).toEqual([
-      "Wycena po zapytaniu",
-      "Wycena po zapytaniu",
+      "Cena po ustaleniu z obsługą",
+      "Cena po ustaleniu z obsługą",
       "Wycena indywidualna",
     ]);
     expect(shown.map((item) => item.id)).toEqual(["pierwsza-misja", "pelne-natarcie", "wydarzenie"]);

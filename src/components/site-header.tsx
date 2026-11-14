@@ -35,8 +35,8 @@ export function SiteHeader({ addressLabel }: { addressLabel: string }) {
         <Link className="site-header__address" href="/dojazd">
           {addressLabel}
         </Link>
-        <Link className="button button--header" href="/zapytaj-o-termin">
-          <span>Zapytaj o termin</span><Icon name="arrow" width={18} height={18} />
+        <Link className="button button--header" href="/rezerwacja">
+          <span>Zarezerwuj termin</span><Icon name="arrow" width={18} height={18} />
         </Link>
         <button
           className="menu-toggle"
@@ -58,11 +58,11 @@ export function SiteHeader({ addressLabel }: { addressLabel: string }) {
           ))}
           <Link href="/dojazd">Dojazd · {addressLabel}<Icon name="arrow" width={20} height={20} /></Link>
           <Link href="/faq">FAQ<Icon name="arrow" width={20} height={20} /></Link>
-          <Link className="mobile-menu__cta" href="/zapytaj-o-termin">
-            Zapytaj o wolny termin <Icon name="arrow" width={20} height={20} />
+          <Link className="mobile-menu__cta" href="/rezerwacja">
+            Zarezerwuj termin <Icon name="arrow" width={20} height={20} />
           </Link>
         </nav>
-        <p>Wysłanie formularza nie rezerwuje ani nie blokuje terminu.</p>
+        <p>Wybrany termin jest zajęty po zapisaniu rezerwacji; wizytę potwierdza pracownik.</p>
       </div>
     </header>
   );

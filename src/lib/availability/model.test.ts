@@ -46,6 +46,7 @@ describe("availability calendar", () => {
   it("keeps past and administratively closed weekdays unavailable", () => {
     expect(evaluateDay("2026-11-01", settings, schedule, [], request, today).tone).toBe("unavailable");
     expect(evaluateDay(day, settings, { weekdays: ["pn"], blocks: [] }, [], request, today).tone).toBe("unavailable");
+    expect(evaluateDay("2026-11-14", settings, schedule, [], request, "2026-11-14", "12:30").slots.map((slot) => slot.fitsRequest)).toEqual([false, false, true, true]);
   });
   it("finds later matching dates and handles Warsaw dates", () => {
     const saturdayOnly = { weekdays: ["sb" as const], blocks: [{ date: day, slot: "day", reason: "Przerwa" }] };

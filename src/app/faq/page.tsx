@@ -40,16 +40,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const inquiryChecklist = [
-  "preferowana data oraz ewentualny termin alternatywny",
-  "liczba graczy i przybliżony wiek uczestników",
-  "rodzaj wydarzenia, na przykład spotkanie znajomych, urodziny lub integracja",
-  "wybrany pakiet albo informacja, że potrzebujesz pomocy w wyborze",
-  "pytania o zaplecze, dodatki lub szczególne potrzeby grupy",
+  "wybrany dzień i godzina rozpoczęcia gry",
+  "liczba graczy od 8 do 50 oraz tryb na wyłączność lub wspólny",
+  "imię lub nazwa kontaktu, telefon i e-mail do potwierdzenia",
+  "w razie dodatkowych potrzeb: kontakt telefoniczny z obsługą",
 ] as const;
 
 export default async function FaqPage() {
   const copy = await getPublishedSiteCopy();
-  const faqItems = copy.faq;
+  const faqItems = copy.faq.map((item) => item.question === "Czy wysłanie formularza rezerwuje termin?"
+    ? { question: "Czy wybrany termin jest od razu zajęty?", answer: "Tak. Po zapisaniu rezerwacji wybrana pojemność slotu jest zajęta. Wizyta czeka na akceptację pracownika; po akceptacji otrzymasz potwierdzenie e-mailem. Cena i rozliczenie są ustalane poza stroną." }
+    : item);
   const faqStructuredData = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -71,9 +72,9 @@ export default async function FaqPage() {
             Najpierw odpowiedzi. <em>Potem wejście do gry.</em>
           </>
         }
-        lead="Zebraliśmy najważniejsze informacje o zapytaniu, przebiegu wizyty, przygotowaniu i zasadach. Szczegóły zależne od grupy potwierdza obsługa."
+        lead="Zebraliśmy najważniejsze informacje o rezerwacji, przebiegu wizyty, przygotowaniu i zasadach. Szczegóły zależne od grupy potwierdza obsługa."
       >
-        <ButtonLink href="/zapytaj-o-termin">Wyślij zapytanie</ButtonLink>
+        <ButtonLink href="/rezerwacja">Zarezerwuj termin</ButtonLink>
         <ButtonLink href="/kontakt" variant="ghost">
           Przejdź do kontaktu
         </ButtonLink>
@@ -87,9 +88,8 @@ export default async function FaqPage() {
               title="To warto wiedzieć przed kontaktem."
               body="Lista obejmuje wszystkie obecnie przygotowane odpowiedzi. Szczegóły konkretnej wizyty obsługa potwierdza indywidualnie."
             />
-            <InfoNotice title="Zapytanie to nie rezerwacja">
-              Formularz przekazuje preferencje grupy. Nie pokazuje wolnych miejsc, nie
-              blokuje terminu i nie pobiera płatności.
+            <InfoNotice title="Termin czeka na akceptację">
+              Rezerwacja zajmuje pojemność wybranego slotu. Pracownik potwierdza wizytę e-mailem; strona nie pobiera płatności.
             </InfoNotice>
             <InfoNotice title="Aktualne zasady wizyty">
               Przyjmujemy grupy 8–50 osób przez cały rok, także w weekendy i święta. Terminy standardowo są na wyłączność; możesz bez dopłaty zgodzić się na wspólną grę. Osoby poniżej 18 lat potrzebują oświadczenia zgody opiekuna prawnego. W sprawie pogorszenia pogody i ewentualnego zwrotu zadatku skontaktuj się telefonicznie.
@@ -104,10 +104,10 @@ export default async function FaqPage() {
           <div>
             <SectionHeading
               eyebrow="Sprawniejsza odpowiedź"
-              title="Co podać w zapytaniu?"
-              body="Im pełniejszy opis grupy, tym łatwiej obsłudze sprawdzić możliwość organizacji gry i przygotować właściwy wariant."
+              title="Co przygotować do rezerwacji?"
+              body="Wybierz termin, liczbę uczestników i tryb gry. Dane kontaktowe posłużą do potwierdzenia przez obsługę."
             />
-            <ButtonLink href="/zapytaj-o-termin" variant="secondary">
+            <ButtonLink href="/rezerwacja" variant="secondary">
               Otwórz formularz
             </ButtonLink>
           </div>
@@ -131,7 +131,7 @@ export default async function FaqPage() {
             align="center"
           />
           <div className="faq-more-help__actions">
-            <ButtonLink href="/zapytaj-o-termin">Zapytaj o termin</ButtonLink>
+            <ButtonLink href="/rezerwacja">Zarezerwuj termin</ButtonLink>
             <ButtonLink href="/kontakt" variant="secondary">
               Inne dane kontaktowe
             </ButtonLink>

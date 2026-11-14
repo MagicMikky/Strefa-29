@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getSiteUrl } from "@/data/site";
 
-const routes = ["", "/oferta", "/cennik", "/rezerwacja", "/galeria", "/dla-kogo", "/faq", "/kontakt", "/dojazd", "/zapytaj-o-termin", "/regulamin", "/polityka-prywatnosci", "/cookies"];
+const routes = ["", "/oferta", "/cennik", "/rezerwacja", "/galeria", "/dla-kogo", "/faq", "/kontakt", "/dojazd", "/regulamin", "/polityka-prywatnosci", "/cookies"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = getSiteUrl();
@@ -9,6 +9,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${base}${route}`,
     lastModified: new Date(),
     changeFrequency: route === "" ? "weekly" : "monthly",
-    priority: route === "" ? 1 : route === "/zapytaj-o-termin" ? 0.9 : 0.7,
+    priority: route === "" ? 1 : route === "/rezerwacja" ? 0.9 : 0.7,
   }));
 }

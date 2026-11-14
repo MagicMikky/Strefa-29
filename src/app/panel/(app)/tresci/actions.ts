@@ -50,7 +50,7 @@ function refresh() {
   revalidatePath("/faq");
   revalidatePath("/oferta");
   revalidatePath("/cennik");
-  revalidatePath("/zapytaj-o-termin");
+  revalidatePath("/rezerwacja");
 }
 
 export async function saveSiteDraftAction(form: FormData) {

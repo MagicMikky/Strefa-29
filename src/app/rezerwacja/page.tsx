@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 
 import { AvailabilityCalendar } from "@/components/availability-calendar";
 import { Container, PageHero } from "@/components/ui";
-import { warsawDate } from "@/lib/availability/model";
+import { warsawDate, warsawTime } from "@/lib/availability/model";
 import { getPublicBusiness } from "@/lib/business/public";
 import { getPublicConfirmedSlots } from "@/lib/confirmed-slots/public";
 import { getPublicCapacityHolds } from "@/lib/holds/public";
 import { getPublishedSchedule } from "@/lib/schedule/public";
 
 export const metadata: Metadata = {
-  title: "Dostępność terminów",
-  description: "Sprawdź orientacyjną dostępność dni i slotów. Ten widok nie tworzy rezerwacji ani płatności.",
+  title: "Rezerwacja terminu",
+  description: "Wybierz dzień i godzinę gry. Termin zostanie zajęty i będzie czekał na akceptację pracownika.",
   alternates: { canonical: "/rezerwacja" },
 };
 
@@ -22,9 +22,9 @@ export default async function AvailabilityPage() {
   return (
     <>
       <PageHero
-        eyebrow="Dostępność"
-        title={<>Sprawdź dzień. <em>Potem wyślij zapytanie.</em></>}
-        lead="Sprawdź dostępne godziny i potwierdzone wizyty. Wysłanie zapytania nie zajmuje terminu."
+        eyebrow="Rezerwacja"
+        title={<>Wybierz dzień. <em>Zarezerwuj grę.</em></>}
+        lead="Wybierz wolną godzinę i podaj dane kontaktowe. Termin od razu zajmie miejsce w kalendarzu, a pracownik potwierdzi wizytę e-mailem."
       />
       <section className="section">
         <Container>
@@ -42,6 +42,7 @@ export default async function AvailabilityPage() {
               slotDurationMinutes: settings.slotDurationMinutes,
             }}
             today={warsawDate()}
+            currentTime={warsawTime()}
           />
         </Container>
       </section>

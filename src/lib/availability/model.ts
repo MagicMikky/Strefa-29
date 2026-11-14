@@ -55,6 +55,10 @@ export function warsawDate(now = new Date()): string {
   }).format(now);
 }
 
+export function warsawTime(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Warsaw", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
+}
+
 export function addMinutes(start: string, minutes: number): string {
   const [hourText, minuteText] = start.split(":");
   const total = Number(hourText) * 60 + Number(minuteText) + minutes;
@@ -152,6 +156,7 @@ export function evaluateDay(
   reservations: readonly SlotUse[],
   request: AvailabilityRequest,
   today = warsawDate(),
+  currentTime = "",
 ): DayAvailability {
   const dayOpen = date >= today && schedule.weekdays.includes(weekdayCode(date) as ScheduleCatalog["weekdays"][number]);
   const slots = settings.slotStartTimes.map((start) => {
@@ -162,7 +167,7 @@ export function evaluateDay(
     const confirmed = use.some((item) => item.confirmed);
     const freePhysicalSeats = closed || privateReservation ? 0 : Math.max(0, settings.maxPlayersPerSlot - usedPlayers);
     const bookableSeats = closed || privateReservation ? 0 : freePhysicalSeats;
-    const fitsRequest = dayOpen && (request.privateSlot
+    const fitsRequest = dayOpen && (date > today || !currentTime || start > currentTime) && (request.privateSlot
       ? !closed && usedPlayers === 0 && request.players >= settings.minPlayersPerBooking && request.players <= settings.maxPlayersPerSlot
       : bookableSeats >= request.players && request.players >= settings.minPlayersPerBooking && request.players <= settings.maxPlayersPerSlot);
     return {

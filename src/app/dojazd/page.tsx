@@ -24,7 +24,7 @@ export default async function DirectionsPage() {
         title={<>Najpierw cel. <em>Potem trasa.</em></>}
         lead={`Adres poligonu to ${address}, około 20 minut od centrum Gdańska. ${business.contact.directions}`}
       >
-        <ButtonLink href="/zapytaj-o-termin">Zapytaj o termin</ButtonLink>
+        <ButtonLink href="/rezerwacja">Zarezerwuj termin</ButtonLink>
         <ButtonLink href="/kontakt" variant="ghost">Kontakt</ButtonLink>
       </PageHero>
 
@@ -36,7 +36,7 @@ export default async function DirectionsPage() {
               <div className="directions-cards">
                 <article><span><Icon name="route" width={24} height={24} /></span><h3>Od strony Gdańska</h3><p>Jedź w kierunku Czapli, w okolice ul. Do Strzelenki. Ostatni zjazd dostaniesz razem z potwierdzeniem terminu.</p></article>
                 <article><span><Icon name="clock" width={24} height={24} /></span><h3>Przyjedź wcześniej</h3><p>Dokładną godzinę zbiórki, odprawy i rozpoczęcia gry otrzymasz po uzgodnieniu wizyty.</p></article>
-                <article><span><Icon name="map" width={24} height={24} /></span><h3>Parking i wejście</h3><p>Liczbę samochodów oraz potrzeby grupy podaj w zapytaniu. Obsługa prześle aktualne instrukcje organizacyjne.</p></article>
+                <article><span><Icon name="map" width={24} height={24} /></span><h3>Parking i wejście</h3><p>Potrzeby dotyczące parkingu i dojazdu uzgodnij telefonicznie z obsługą. Przed wizytą otrzymasz aktualne instrukcje organizacyjne.</p></article>
               </div>
             </div>
             <MapEmbed query={mapQuery} />

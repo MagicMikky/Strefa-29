@@ -302,25 +302,35 @@ model CapacityHold {
   @@index([date, slot, expiresAt])
 }
 
-// A staff-confirmed visit occupies one published slot until staff cancels it.
-// The inquiry id is kept as an audit reference; no customer details are copied.
+// Pending online requests and staff-confirmed visits both occupy capacity.
+// Public reads select only date, slot, size and sharing mode.
 model ConfirmedSlot {
-  id        String   @id
-  inquiryId String?  @unique
-  date      String
-  slot      String
-  players   Int      @default(0)
-  privateSlot Boolean @default(true)
-  source    String   @default("inquiry")
-  contactName String?
-  contactPhone String?
-  notes     String?
-  cancelledAt DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                          String    @id
+  inquiryId                   String?   @unique
+  date                        String
+  slot                        String
+  players                     Int       @default(0)
+  privateSlot                 Boolean   @default(true)
+  source                      String    @default("inquiry")
+  status                      String    @default("confirmed")
+  idempotencyKey              String?   @unique
+  contentHash                 String?
+  contactName                 String?
+  contactPhone                String?
+  contactEmail                String?
+  notes                       String?
+  privacyNoticeVersion        String?
+  confirmationEmailStatus     String    @default("not_required")
+  confirmationEmailSentAt     DateTime?
+  confirmationEmailLeaseUntil DateTime?
+  confirmationEmailAttempts   Int       @default(0)
+  cancelledAt                 DateTime?
+  createdAt                   DateTime  @default(now())
+  updatedAt                   DateTime  @updatedAt
 
   @@index([date, slot, cancelledAt])
   @@index([date])
+  @@index([source, status, date])
 }
 
 model ConfigChangeAudit {

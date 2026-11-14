@@ -49,15 +49,14 @@ export const mainNavigation: NavigationItem[] = [
   { href: "/cennik", label: "Cennik" },
   { href: "/galeria", label: "Galeria" },
   { href: "/dla-kogo", label: "Dla kogo" },
-  { href: "/rezerwacja", label: "Dostępność" },
+  { href: "/rezerwacja", label: "Rezerwacja" },
   { href: "/kontakt", label: "Kontakt" },
 ];
 
 export const visitNavigation: NavigationItem[] = [
-  { href: "/zapytaj-o-termin", label: "Zapytaj o termin" },
+  { href: "/rezerwacja", label: "Zarezerwuj termin" },
   { href: "/dojazd", label: "Dojazd" },
   { href: "/faq", label: "Najczęstsze pytania" },
-  { href: "/rezerwacja", label: "Orientacyjna dostępność" },
   { href: "/regulamin", label: "Regulamin" },
 ];
 
@@ -100,7 +99,7 @@ export const packages: OfferPackage[] = [
     id: "pierwsza-misja",
     name: "Pierwsza misja",
     eyebrow: "Dobry start",
-    price: "Wycena po zapytaniu",
+    price: "Cena po ustaleniu z obsługą",
     description:
       "Kompletny zestaw na pierwszą rozgrywkę — bez zgadywania, czego potrzebuje grupa.",
     features: [
@@ -114,7 +113,7 @@ export const packages: OfferPackage[] = [
     id: "pelne-natarcie",
     name: "Pełne natarcie",
     eyebrow: "Najczęstszy wybór",
-    price: "Wycena po zapytaniu",
+    price: "Cena po ustaleniu z obsługą",
     description:
       "Więcej amunicji i swobody dla ekip, które chcą rozegrać kilka intensywnych scenariuszy.",
     features: [
@@ -222,9 +221,9 @@ export const visitSteps = [
 
 export const faqItems: FaqItem[] = [
   {
-    question: "Czy wysłanie formularza rezerwuje termin?",
+    question: "Czy wybrany termin jest od razu zajęty?",
     answer:
-      "Nie. Formularz przesyła zapytanie z preferowanym terminem. Obsługa najpierw sprawdza możliwość organizacji gry, potwierdza cenę i kontaktuje się z organizatorem. Dopiero osobne potwierdzenie oznacza uzgodnienie wizyty.",
+      "Tak. Po zapisaniu rezerwacji wybrana pojemność slotu jest zajęta. Wizyta czeka na akceptację pracownika; po akceptacji otrzymasz potwierdzenie e-mailem. Cena i rozliczenie są ustalane poza stroną.",
   },
   {
     question: "Ile osób może zagrać?",
@@ -254,7 +253,7 @@ export const faqItems: FaqItem[] = [
   {
     question: "Czy na miejscu jest parking i zaplecze?",
     answer:
-      "Przy zapytaniu warto podać wielkość grupy i potrzeby organizacyjne. Szczegóły dotyczące parkingu, toalet, miejsca dla osób towarzyszących, ogniska i cateringu zostaną potwierdzone przed wizytą.",
+      "W kalendarzu wybierz termin i podaj wielkość grupy. Szczegóły dotyczące parkingu, zaplecza, ogniska i cateringu uzgodnij z obsługą przed wizytą.",
   },
   {
     question: "Jak wygląda płatność?",

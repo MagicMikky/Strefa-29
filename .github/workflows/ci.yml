@@ -38,6 +38,20 @@ jobs:
 
   browser:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: strefa
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     steps:
       - uses: actions/checkout@v4
@@ -61,8 +75,16 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Apply migrations
+        run: npx prisma migrate deploy
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/strefa?schema=public
+
       - name: End-to-end and accessibility tests
         run: npm run test:e2e
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/strefa?schema=public
+          RATE_LIMIT_SALT: browser-tests-local-only-long-secret
 
       - name: Lighthouse
         run: npm run lhci
@@ -111,6 +133,12 @@ jobs:
 
       - name: Test confirmed and phone bookings
         run: npx vitest run src/lib/confirmed-slots/store.test.ts
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/strefa?schema=public
+          CONFIRMED_PG_TEST: "1"
+
+      - name: Test online booking concurrency
+        run: npx vitest run src/lib/online-booking/store.postgres.test.ts
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/strefa?schema=public
           CONFIRMED_PG_TEST: "1"

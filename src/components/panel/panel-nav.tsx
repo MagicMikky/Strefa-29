@@ -18,6 +18,7 @@ export function PanelNav({ staff }: { staff: StaffSession }) {
   const operations: PanelLink[] = [
     { href: "/panel", label: "Pulpit" },
     { href: "/panel/zgloszenia", label: "Zgłoszenia" },
+    ...(can(staff.role, "inquiries.read") ? [{ href: "/panel/rezerwacje-online", label: "Rezerwacje z kalendarza" }] : []),
     ...(can(staff.role, "inquiries.update") ? [{ href: "/panel/rezerwacje", label: "Rezerwacje telefoniczne" }] : []),
     ...(canManage ? [{ href: "/panel/pracownicy", label: "Pracownicy" }] : []),
   ];

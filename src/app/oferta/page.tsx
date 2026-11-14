@@ -95,7 +95,7 @@ const preparationTips = [
     body: "Zostaw czas na zebranie grupy, odprawę, dobranie wyposażenia i próbę sprzętu przed pierwszą rundą.",
   },
   {
-    title: "Opisz grupę w zapytaniu",
+    title: "Uzgodnij szczegóły grupy",
     body: "Podaj liczbę uczestników, ich przybliżony wiek, charakter wydarzenia i szczególne potrzeby organizacyjne.",
   },
 ] as const;
@@ -113,7 +113,7 @@ export default async function OfferPage() {
         }
         lead="Ponad hektar naturalnej przestrzeni, system okopów, bunkry, ambony i misja z rakietą V2. Każdy element ma znaczenie dla ruchu, komunikacji i planu drużyny."
       >
-        <ButtonLink href="/zapytaj-o-termin">Zapytaj o termin</ButtonLink>
+        <ButtonLink href="/rezerwacja">Zarezerwuj termin</ButtonLink>
         <ButtonLink href="/cennik" variant="ghost">
           Zobacz warianty gry
         </ButtonLink>
@@ -236,7 +236,7 @@ export default async function OfferPage() {
       <CtaBand
         eyebrow="Masz ekipę?"
         title="Opisz grupę, a obsługa dopasuje przebieg spotkania."
-        body="Wyślij preferowany termin, liczbę uczestników i rodzaj wydarzenia. Formularz jest zapytaniem — nie blokuje ani nie rezerwuje terminu."
+        body="Wybierz termin i liczbę uczestników w kalendarzu. Termin zostanie zajęty, a pracownik potwierdzi wizytę e-mailem."
       />
     </div>
   );

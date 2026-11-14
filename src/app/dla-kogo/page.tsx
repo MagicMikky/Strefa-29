@@ -100,7 +100,7 @@ export default function AudiencesPage() {
         }
         lead="Pierwsza rozgrywka ze znajomymi potrzebuje innego tempa niż wydarzenie firmowe lub wyjazd szkolny. W Strefie 29 punktem wyjścia jest grupa, jej cel i bezpieczeństwo uczestników."
       >
-        <ButtonLink href="/zapytaj-o-termin">Opisz swoją grupę</ButtonLink>
+        <ButtonLink href="/rezerwacja">Opisz swoją grupę</ButtonLink>
         <ButtonLink href="/oferta" variant="ghost">
           Zobacz teren i scenariusze
         </ButtonLink>
@@ -111,7 +111,7 @@ export default function AudiencesPage() {
           <SectionHeading
             eyebrow="Dla kogo"
             title="Format dopasowany do ludzi, nie odwrotnie."
-            body="Każde zapytanie jest sprawdzane indywidualnie. Dzięki temu można ustalić właściwe tempo, przebieg spotkania i wymagania organizacyjne, zanim grupa przyjedzie na miejsce."
+            body="Każda rezerwacja jest sprawdzana indywidualnie. Dzięki temu można ustalić właściwe tempo, przebieg spotkania i wymagania organizacyjne, zanim grupa przyjedzie na miejsce."
           />
           <nav className="audiences-overview__nav" aria-label="Rodzaje grup">
             {audiences.map((audience) => (
@@ -148,7 +148,7 @@ export default function AudiencesPage() {
                   ))}
                 </ul>
                 <ButtonLink
-                  href={"/zapytaj-o-termin?wydarzenie=" + eventTypeForAudience(audience.slug)}
+                  href={"/rezerwacja?wydarzenie=" + eventTypeForAudience(audience.slug)}
                   variant="secondary"
                 >
                   {audience.prompt}
@@ -165,11 +165,11 @@ export default function AudiencesPage() {
             <SectionHeading
               eyebrow="Jak dopasowujemy wydarzenie"
               title="Trzy kroki do konkretnego planu."
-              body="Formularz zbiera punkt wyjścia do rozmowy. Nie pokazuje dostępności i nie potwierdza wizyty automatycznie."
+              body="Kalendarz pozwala wybrać dostępny termin. Wizytę potwierdza pracownik po sprawdzeniu szczegółów grupy."
             />
-            <InfoNotice title="Bez automatycznej rezerwacji">
-              Wysłanie preferowanej daty nie blokuje terminu. Obsługa musi potwierdzić
-              możliwość organizacji, cenę i wszystkie wymagania dla grupy.
+            <InfoNotice title="Termin oczekuje na akceptację">
+              Rezerwacja zajmuje pojemność terminu. Obsługa potwierdza możliwość
+              organizacji, cenę i wszystkie wymagania dla grupy.
             </InfoNotice>
           </div>
           <NumberedSteps items={planningSteps} />
@@ -188,8 +188,8 @@ export default function AudiencesPage() {
             <ButtonLink href="/faq" variant="secondary">
               Przeczytaj FAQ
             </ButtonLink>
-            <ButtonLink href="/zapytaj-o-termin">
-              Zapytaj o grupę zorganizowaną
+            <ButtonLink href="/rezerwacja">
+              Zarezerwuj termin dla grupy
             </ButtonLink>
           </div>
         </Container>
@@ -198,7 +198,7 @@ export default function AudiencesPage() {
       <CtaBand
         eyebrow="Jaki macie plan?"
         title="Napisz, kto gra i z jakiej okazji."
-        body="Liczba osób, wiek uczestników i charakter wydarzenia wystarczą, aby rozpocząć rozmowę o właściwym wariancie. To nadal zapytanie, nie rezerwacja."
+        body="Wybierz termin i podaj liczbę osób. Szczegóły organizacyjne grupy uzgodnisz z obsługą przed potwierdzeniem wizyty."
       />
     </div>
   );

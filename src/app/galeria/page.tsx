@@ -25,7 +25,7 @@ export default async function GalleryPage({
         title={<>Zobacz przestrzeń. <em>Zaplanuj ruch.</em></>}
         lead="Każda strefa ma inny rytm: otwarte podejście, ciasne okopy, wysoki punkt obserwacyjny i finał przy rakiecie V2."
       >
-        <ButtonLink href="/zapytaj-o-termin">Zapytaj o termin</ButtonLink>
+        <ButtonLink href="/rezerwacja">Zarezerwuj termin</ButtonLink>
         <ButtonLink href="/oferta" variant="ghost">Poznaj atrakcje</ButtonLink>
       </PageHero>
 

@@ -17,8 +17,8 @@ export function PackageCard({ item }: { item: OfferPackage }) {
         ))}
       </ul>
       <p className="package-card__price">{item.price}</p>
-      <TrackedLink className="package-card__link" eventName="package_inquiry_click" eventProperties={{ packageId: item.id }} href={`/zapytaj-o-termin?pakiet=${item.id}`}>
-        Zapytaj o ten pakiet <Icon name="arrow" width={18} height={18} />
+      <TrackedLink className="package-card__link" eventName="package_inquiry_click" eventProperties={{ packageId: item.id }} href="/rezerwacja">
+        Sprawdź termin dla pakietu <Icon name="arrow" width={18} height={18} />
       </TrackedLink>
     </article>
   );

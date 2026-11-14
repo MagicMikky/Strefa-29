@@ -7,10 +7,10 @@ export default function NotFound() {
         <div>
           <p className="eyebrow eyebrow--light">Błąd 404</p>
           <h1>Ta ścieżka wyszła poza pole.</h1>
-          <p>Nie znaleźliśmy strony pod tym adresem. Wróć do bazy albo przejdź prosto do zapytania.</p>
+          <p>Nie znaleźliśmy strony pod tym adresem. Wróć do strony głównej albo sprawdź wolne terminy.</p>
           <div className="button-row">
             <ButtonLink href="/">Strona główna</ButtonLink>
-            <ButtonLink href="/zapytaj-o-termin" variant="ghost">Zapytaj o termin</ButtonLink>
+            <ButtonLink href="/rezerwacja" variant="ghost">Zarezerwuj termin</ButtonLink>
           </div>
         </div>
         <TacticalMark />

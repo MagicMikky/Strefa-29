@@ -1,0 +1,65 @@
+"use client";
+
+import { useRef, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+
+type Feedback = { kind: "error" | "success"; message: string } | null;
+
+export function OnlineBookingForm({ date, slot, players, privateSlot, onSuccess }: { date: string; slot: string; players: number; privateSlot: boolean; onSuccess: () => void }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState<Feedback>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const requestKey = useRef<string | null>(null);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const payload = {
+      date, slot, players, privateSlot,
+      name: String(values.get("name") ?? ""),
+      phone: String(values.get("phone") ?? ""),
+      email: String(values.get("email") ?? ""),
+      privacyAccepted: values.get("privacyAccepted") === "on",
+      website: String(values.get("website") ?? ""),
+    };
+    requestKey.current ??= crypto.randomUUID();
+    setBusy(true);
+    setFeedback(null);
+    setErrors({});
+    try {
+      const result = await fetch("/api/bookings", { method: "POST", headers: { "Content-Type": "application/json", "Idempotency-Key": requestKey.current }, body: JSON.stringify(payload) });
+      const data: unknown = await result.json();
+      if (!data || typeof data !== "object" || !("ok" in data) || !("message" in data) || typeof data.message !== "string") throw new Error("response");
+      if (!result.ok || data.ok !== true) {
+        setErrors("fieldErrors" in data && data.fieldErrors && typeof data.fieldErrors === "object" ? data.fieldErrors as Record<string, string> : {});
+        setFeedback({ kind: "error", message: data.message });
+        if (result.status === 409) { requestKey.current = null; router.refresh(); }
+        return;
+      }
+      setFeedback({ kind: "success", message: data.message });
+      onSuccess();
+    } catch {
+      setFeedback({ kind: "error", message: "Nie udało się wysłać rezerwacji. Dane pozostały w formularzu. Spróbuj ponownie." });
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <form className="online-booking-form" onSubmit={submit} onChange={() => { requestKey.current = null; }}>
+      <div>
+        <strong>Rezerwacja: {date}, godz. {slot}</strong>
+        <p>{players} osób · {privateSlot ? "na wyłączność" : "gra wspólna"}. Termin zostanie zajęty od razu i będzie czekał na akceptację pracownika.</p>
+      </div>
+      <label>Imię lub nazwa kontaktu<input name="name" autoComplete="name" minLength={2} maxLength={100} required disabled={busy || feedback?.kind === "success"} />{errors.name ? <small role="alert">{errors.name}</small> : null}</label>
+      <label>Telefon<input name="phone" type="tel" autoComplete="tel" maxLength={30} required disabled={busy || feedback?.kind === "success"} />{errors.phone ? <small role="alert">{errors.phone}</small> : null}</label>
+      <label>E-mail do potwierdzenia<input name="email" type="email" autoComplete="email" maxLength={254} required disabled={busy || feedback?.kind === "success"} />{errors.email ? <small role="alert">{errors.email}</small> : null}</label>
+      <label className="online-booking-form__privacy"><input name="privacyAccepted" type="checkbox" required disabled={busy || feedback?.kind === "success"} /><span>Zapoznałem się z <a href="/polityka-prywatnosci" target="_blank" rel="noopener noreferrer">polityką prywatności</a>. Dane służą obsłudze rezerwacji.</span></label>
+      {errors.privacyAccepted ? <small role="alert">{errors.privacyAccepted}</small> : null}
+      <label className="sr-only" aria-hidden="true">Strona internetowa<input name="website" tabIndex={-1} autoComplete="off" /></label>
+      {feedback ? <p role={feedback.kind === "error" ? "alert" : "status"} className={`online-booking-form__${feedback.kind}`}>{feedback.message}</p> : null}
+      <button type="submit" disabled={busy || feedback?.kind === "success"}>{busy ? "Zapisuję…" : "Zarezerwuj termin"}</button>
+      <small>Nie pobieramy płatności online. Potwierdzenie otrzymasz e-mailem po decyzji obsługi.</small>
+    </form>
+  );
+}

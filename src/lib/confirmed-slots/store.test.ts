@@ -26,6 +26,7 @@ describe("confirmed visits", () => {
     expect(canConfirmSlot("2026-11-11", "10:00", settings, { weekdays: [], blocks: [] }, now)).toBe(false);
     expect(canConfirmSlot("2026-11-14", "09:00", settings, schedule, now)).toBe(false);
     expect(canConfirmSlot("2026-11-07", "10:00", settings, schedule, now)).toBe(false);
+    expect(canConfirmSlot("2026-11-08", "10:00", settings, { weekdays: ["nd"], blocks: [] }, now)).toBe(false);
     expect(canConfirmSlot("2026-11-14", "10:00", settings, { ...schedule, blocks: [{ date: "2026-11-14", slot: "11:00", reason: "Stara blokada" }] }, now)).toBe(false);
   });
 });

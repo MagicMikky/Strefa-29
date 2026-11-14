@@ -14,7 +14,7 @@ export function SiteFooter({ business }: { business: BusinessBundle }) {
           <p>
             Terenowa rozgrywka, mocne scenariusze i przestrzeń, w której drużyna naprawdę musi działać razem.
           </p>
-          <div className="status-pill"><span /> Zapytania przyjmujemy online</div>
+          <div className="status-pill"><span /> Rezerwacje przyjmujemy online</div>
         </div>
         <div>
           <p className="footer-title">Odkrywaj</p>
@@ -44,7 +44,7 @@ export function SiteFooter({ business }: { business: BusinessBundle }) {
       </div>
       <div className="container site-footer__bottom">
         <p>© {new Date().getFullYear()} {business.profile.tradeName}</p>
-        <p className="site-footer__notice">Zapytanie online nie jest potwierdzeniem terminu.</p>
+        <p className="site-footer__notice">Rezerwacja zajmuje termin; wizytę potwierdza pracownik.</p>
         <div>
           <Link href="/polityka-prywatnosci">Prywatność</Link>
           <Link href="/cookies">Cookies</Link>

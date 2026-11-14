@@ -45,9 +45,9 @@ export default async function HomePage() {
               Okopy, bunkry, ambony i scenariusz z rakietą V2. Zbierz ekipę i sprawdź, jak działa współpraca pod presją.
             </p>
             <div className="button-row">
-              <ButtonLink href="/zapytaj-o-termin">Zapytaj o wolny termin</ButtonLink>
+              <ButtonLink href="/rezerwacja">Zarezerwuj termin</ButtonLink>
             </div>
-            <p className="home-hero__disclaimer"><Icon name="shield" width={17} height={17} /> Zapytanie nie blokuje terminu. Dostępność potwierdzi obsługa.</p>
+            <p className="home-hero__disclaimer"><Icon name="shield" width={17} height={17} /> Rezerwacja zajmuje termin. Wizytę potwierdzi pracownik e-mailem.</p>
           </div>
           <div className="home-hero__visual">
             {hero ? (
@@ -153,7 +153,7 @@ export default async function HomePage() {
           <div className="package-grid">
             {packages.map((item) => <PackageCard key={item.id} item={item} />)}
           </div>
-          <p className="section-footnote">Cenę ustala obsługa po zapytaniu. Strona nie pobiera płatności online.</p>
+          <p className="section-footnote">Cenę ustala obsługa przed potwierdzeniem wizyty. Strona nie pobiera płatności online.</p>
         </Container>
       </section>
 
@@ -162,11 +162,11 @@ export default async function HomePage() {
           <SectionHeading
             eyebrow="Jeden teren, różne okazje"
             title="Zbierz ludzi. Resztę dopasujemy."
-            body="Inaczej wygląda pierwsza gra ze znajomymi, inaczej integracja firmy. W zapytaniu opisz grupę — pomożemy dobrać tempo i scenariusze."
+            body="Inaczej wygląda pierwsza gra ze znajomymi, inaczej integracja firmy. Zarezerwuj termin, a szczegóły grupy uzgodnisz z obsługą."
           />
           <div className="audience-list">
             {audiences.map((item) => (
-              <Link key={item.slug} href={`/zapytaj-o-termin?wydarzenie=${eventTypeForAudience(item.slug)}`}>
+              <Link key={item.slug} href={`/rezerwacja?wydarzenie=${eventTypeForAudience(item.slug)}`}>
                 <span>{item.number}</span>
                 <div><h3>{item.title}</h3><p>{item.description}</p></div>
                 <Icon name="arrow" width={23} height={23} />
@@ -182,7 +182,7 @@ export default async function HomePage() {
             <SectionHeading
               eyebrow="Przed kontaktem"
               title="Najczęstsze pytania"
-              body="Nie znalazłeś odpowiedzi? Wyślij zapytanie — bez zobowiązań i bez zakładania konta."
+              body="Nie znalazłeś odpowiedzi? Zadzwoń do obsługi albo wybierz termin w kalendarzu."
             />
             <ButtonLink href="/faq" variant="secondary">Wszystkie odpowiedzi</ButtonLink>
           </div>

@@ -26,9 +26,9 @@ export default async function ContactPage() {
       <PageHero
         eyebrow="Kontakt"
         title={<>Masz ekipę? <em>Ustalmy szczegóły.</em></>}
-        lead="Najpierw wyślij preferowany termin i liczbę graczy. Obsługa sprawdzi możliwości i wróci z ceną oraz dalszymi krokami."
+        lead="Wybierz termin w kalendarzu i podaj liczbę graczy. Termin zostanie zajęty, a obsługa potwierdzi wizytę i szczegóły."
       >
-        <ButtonLink href="/zapytaj-o-termin">Wyślij zapytanie</ButtonLink>
+        <ButtonLink href="/rezerwacja">Zarezerwuj termin</ButtonLink>
         <ButtonLink href="/dojazd" variant="ghost" icon="route">Sprawdź dojazd</ButtonLink>
       </PageHero>
 
@@ -37,18 +37,18 @@ export default async function ContactPage() {
           <SectionHeading
             eyebrow="Wybierz wygodną drogę"
             title="Najpierw formularz."
-            body="Terminu nie da się zarezerwować samodzielnie. Podaj datę i wielkość grupy, a obsługa wróci z ceną i dalszymi krokami."
+            body="Wybierz dzień i godzinę w kalendarzu. Rezerwacja zajmie termin, a pracownik potwierdzi wizytę e-mailem."
           />
           <p className="quiet-note">
-            <Link href="/rezerwacja">Sprawdź orientacyjną dostępność</Link> zanim wyślesz zapytanie. Ten widok nie potwierdza terminu.
+            <Link href="/rezerwacja">Sprawdź dostępność i zarezerwuj</Link>. Termin czeka na akceptację pracownika.
           </p>
           <div className={phoneReady || emailReady ? "contact-grid" : "contact-grid contact-grid--single"}>
             <article className="contact-card contact-card--primary">
               <span><Icon name="calendar" width={27} height={27} /></span>
               <p className="contact-card__eyebrow">Najwięcej informacji od razu</p>
-              <h2>Zapytaj o wolny termin</h2>
-              <p>Podaj datę, liczbę graczy i rodzaj wydarzenia. Formularz nie blokuje miejsca.</p>
-              <ButtonLink href="/zapytaj-o-termin" variant="light">Przejdź do formularza</ButtonLink>
+              <h2>Zarezerwuj wolny termin</h2>
+              <p>Podaj datę, godzinę, liczbę graczy i dane kontaktowe. Rezerwacja zajmie miejsce w kalendarzu.</p>
+              <ButtonLink href="/rezerwacja" variant="light">Przejdź do formularza</ButtonLink>
             </article>
             {phoneReady ? (
               <article className="contact-card">

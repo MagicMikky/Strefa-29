@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import type { BusinessSettingsInput } from "@/lib/business/model";
 import type { ScheduleCatalog } from "@/lib/schedule/model";
+import { OnlineBookingForm } from "@/components/online-booking-form";
 import { closureReason, evaluateDay, holdSummary, laterDatesInMonth, monthCells, shiftDate, slotsOverlap, weekDates, type DayTone, type SlotUse } from "@/lib/availability/model";
 
 type CalendarSettings = Pick<
@@ -15,6 +16,7 @@ export function AvailabilityCalendar({
   settings,
   schedule,
   today,
+  currentTime = "",
   holds = [],
   confirmedSlots = [],
   capacityKnown = true,
@@ -24,6 +26,7 @@ export function AvailabilityCalendar({
   settings: CalendarSettings;
   schedule: ScheduleCatalog;
   today: string;
+  currentTime?: string;
   holds?: ReadonlyArray<SlotUse & { date: string; expiresAt?: string }>;
   confirmedSlots?: ReadonlyArray<{ date: string; slot: string; players: number; privateSlot: boolean }>;
   capacityKnown?: boolean;
@@ -37,11 +40,16 @@ export function AvailabilityCalendar({
   const [players, setPlayers] = useState(settings.minPlayersPerBooking);
   const [privateSlot, setPrivateSlot] = useState(true);
   const [selected, setSelected] = useState("");
+  const [bookingSlot, setBookingSlot] = useState("");
+  const [newBookings, setNewBookings] = useState<Array<{ date: string; slot: string; players: number; privateSlot: boolean }>>([]);
+  const selectDay = (date: string) => { setBookingSlot(""); setSelected(date); };
+  const reserve = (date: string, slot: string) => { setBookingSlot(slot); setSelected(date); };
   const uses = [
     ...holds,
     ...confirmedSlots.flatMap(({ date, slot, players, privateSlot }) => settings.slotStartTimes
       .filter((start) => slotsOverlap(start, slot, settings.slotDurationMinutes))
       .map((start) => ({ date, slot: start, players: start === slot ? players : settings.maxPlayersPerSlot, teams: 1, privateSlot: start === slot ? privateSlot : true, confirmed: true }))),
+    ...newBookings.map((item) => ({ ...item, teams: 1, confirmed: true })),
   ];
   const closeRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
@@ -49,7 +57,7 @@ export function AvailabilityCalendar({
   const [year, month] = cursor.split("-").map(Number);
   const cells = monthCells(year, month);
   const selectedDay = selected
-    ? evaluateDay(selected, settings, schedule, usesOn(uses, selected), { players, privateSlot }, today)
+    ? evaluateDay(selected, settings, schedule, usesOn(uses, selected), { players, privateSlot }, today, currentTime)
     : null;
 
   useEffect(() => {
@@ -93,7 +101,7 @@ export function AvailabilityCalendar({
       <aside className="availability__notices" aria-label="Ważne informacje o dostępności">
         <strong>Zanim wybierzesz dzień</strong>
         <ul>
-          <li>Wybrany termin otwiera zgłoszenie. Rezerwację potwierdza pracownik po kontakcie z Tobą.</li>
+          <li>{showOperations ? "Kalendarz uwzględnia rezerwacje oczekujące i potwierdzone." : "Wybierz godzinę i podaj kontakt. Termin zostanie zajęty od razu; wizytę potwierdzi pracownik e-mailem."}</li>
           {!capacityKnown ? <li><span role="alert">Nie udało się odczytać zajętych terminów. Dostępność jest chwilowo nieznana.</span></li> : null}
           {schedule.weekdays.length === 0 ? <li>Dni tygodnia nie zostały jeszcze opublikowane.</li> : null}
         </ul>
@@ -129,7 +137,7 @@ export function AvailabilityCalendar({
         <span><i className="is-limited" aria-hidden="true" /> Mało miejsc</span>
         <span><i className="is-unavailable" aria-hidden="true" /> Niedostępny</span>
         <span><i className="is-undecided" aria-hidden="true" /> Nieustalony</span>
-        <span><i className="is-confirmed" aria-hidden="true" /> Potwierdzony slot</span>
+        <span><i className="is-confirmed" aria-hidden="true" /> Zajęty slot</span>
       </div>
       {view === "month" ? (
         <>
@@ -138,14 +146,14 @@ export function AvailabilityCalendar({
           </div>
           <div className="availability__grid">
             {cells.map((cell, index) => cell.inMonth ? (
-              <DayButton key={cell.date} allowPast={allowPast} capacityKnown={capacityKnown} date={cell.date} holds={uses} players={players} privateSlot={privateSlot} schedule={schedule} settings={settings} today={today} onSelect={setSelected} />
+              <DayButton key={cell.date} allowPast={allowPast} capacityKnown={capacityKnown} currentTime={currentTime} date={cell.date} holds={uses} players={players} privateSlot={privateSlot} schedule={schedule} settings={settings} today={today} onSelect={selectDay} />
             ) : <span className="availability__empty" key={`empty-${index}`} />)}
           </div>
         </>
       ) : (
         <div className="availability__days">
           {(view === "week" ? weekDates(weekAnchor) : [dayAnchor]).map((date) => (
-            <DaySlots key={date} capacityKnown={capacityKnown} date={date} holds={uses} players={players} privateSlot={privateSlot} schedule={schedule} settings={settings} showOperations={showOperations} suggest={view === "day"} today={today} />
+            <DaySlots key={date} capacityKnown={capacityKnown} currentTime={currentTime} date={date} holds={uses} players={players} privateSlot={privateSlot} schedule={schedule} settings={settings} showOperations={showOperations} suggest={view === "day"} today={today} onReserve={reserve} onSelect={selectDay} />
           ))}
         </div>
       )}
@@ -161,20 +169,21 @@ export function AvailabilityCalendar({
                 <li className="availability__slot" key={slot.start}>
                   <div><strong>{slot.start}–{slot.end}</strong><span className={slot.fitsRequest && capacityKnown ? "availability__slot-state is-open" : "availability__slot-state is-unavailable"}>{capacityKnown ? slot.statusLabel : "Nieznany"}</span></div>
                   <span>{capacityKnown && slot.fitsRequest ? `Wolnych miejsc: ${slot.bookableSeats}` : slot.privateReservation ? "Termin zajęty" : "Brak dostępności dla wybranej grupy"}.{showOperations && slot.closed ? ` Powód: ${closureReason(schedule, selectedDay.date, slot.start) ?? "niepodany"}.` : ""}</span>
-                  {capacityKnown && selectedDay.date >= today && slot.fitsRequest ? (
-                    <a href={inquiryHref(selectedDay.date, { slot: slot.start, players, privateSlot })}>Zapytaj o ten slot</a>
-                  ) : <em>Niedostępny dla wybranej grupy</em>}
+                  {capacityKnown && selectedDay.date >= today && slot.fitsRequest && !showOperations ? (
+                    <button type="button" onClick={() => setBookingSlot(slot.start)}>Zarezerwuj ten slot</button>
+                  ) : slot.fitsRequest && showOperations ? null : <em>Niedostępny dla wybranej grupy</em>}
+                  {bookingSlot === slot.start && !showOperations ? <OnlineBookingForm date={selectedDay.date} slot={slot.start} players={players} privateSlot={privateSlot} onSuccess={() => setNewBookings((current) => [...current, { date: selectedDay.date, slot: slot.start, players, privateSlot }])} /> : null}
                 </li>
               ))}
             </ul>
             {showOperations ? <Operations capacityKnown={capacityKnown} date={selectedDay.date} holds={uses} schedule={schedule} /> : null}
             {!capacityKnown || selectedDay.slots.some((slot) => slot.fitsRequest) ? null : (
-              <LaterDates date={selectedDay.date} holds={uses} players={players} privateSlot={privateSlot} schedule={schedule} settings={settings} today={today} />
+              <LaterDates date={selectedDay.date} holds={uses} players={players} privateSlot={privateSlot} schedule={schedule} settings={settings} today={today} onSelect={selectDay} />
             )}
           </div>
         </div>
       ) : null}
-      <p className="availability__footer">Wybranie terminu otwiera zapytanie. Termin jest zajęty dopiero po potwierdzeniu przez obsługę.</p>
+      <p className="availability__footer">Rezerwacja klienta zajmuje termin w kalendarzu. Wizyta jest potwierdzona po akceptacji pracownika; płatność odbywa się poza stroną.</p>
     </section>
   );
 }
@@ -190,6 +199,9 @@ function DaySlots({
   suggest,
   showOperations,
   capacityKnown,
+  currentTime,
+  onReserve,
+  onSelect,
 }: {
   date: string;
   settings: CalendarSettings;
@@ -201,8 +213,11 @@ function DaySlots({
   suggest: boolean;
   showOperations: boolean;
   capacityKnown: boolean;
+  currentTime: string;
+  onReserve: (date: string, slot: string) => void;
+  onSelect: (date: string) => void;
 }) {
-  const day = evaluateDay(date, settings, schedule, usesOn(holds, date), { players, privateSlot }, today);
+  const day = evaluateDay(date, settings, schedule, usesOn(holds, date), { players, privateSlot }, today, currentTime);
   return (
     <article className="availability__day-panel">
       <h2>{formatDate(date)} <small>{capacityKnown ? day.statusLabel : "Dostępność nieznana"}</small></h2>
@@ -211,13 +226,13 @@ function DaySlots({
           <li className="availability__slot" key={slot.start}>
             <div><strong>{slot.start}–{slot.end}</strong><span className={capacityKnown && slot.fitsRequest ? "availability__slot-state is-open" : "availability__slot-state is-unavailable"}>{capacityKnown ? slot.statusLabel : "Nieznany"}</span></div>
             <span>{capacityKnown && slot.fitsRequest ? `Wolnych miejsc dla drużyny: ${slot.bookableSeats}` : slot.confirmed || slot.privateReservation ? "Termin zajęty" : "Brak dostępności dla wybranej grupy"}.{showOperations && slot.closed ? ` Powód: ${closureReason(schedule, date, slot.start) ?? "niepodany"}.` : ""}</span>
-            {capacityKnown && date >= today && slot.fitsRequest ? <a href={inquiryHref(date, { slot: slot.start, players, privateSlot })}>Zapytaj o ten slot</a> : <em>Niedostępny dla wybranej grupy</em>}
+            {capacityKnown && date >= today && slot.fitsRequest && !showOperations ? <button type="button" onClick={() => onReserve(date, slot.start)}>Zarezerwuj ten slot</button> : slot.fitsRequest && showOperations ? null : <em>Niedostępny dla wybranej grupy</em>}
           </li>
         ))}
       </ul>
       {showOperations ? <Operations capacityKnown={capacityKnown} date={date} holds={holds} schedule={schedule} /> : null}
       {capacityKnown && suggest && !day.slots.some((slot) => slot.fitsRequest) ? (
-        <LaterDates date={date} holds={holds} players={players} privateSlot={privateSlot} schedule={schedule} settings={settings} today={today} />
+        <LaterDates date={date} holds={holds} players={players} privateSlot={privateSlot} schedule={schedule} settings={settings} today={today} onSelect={onSelect} />
       ) : null}
     </article>
   );
@@ -240,7 +255,7 @@ function Operations({
   return (
     <div>
       <h3>Zajęte terminy i blokady</h3>
-      {confirmations.map((item) => <p key={item.slot}>Potwierdzona wizyta: {item.slot} — cały slot zajęty.</p>)}
+      {confirmations.map((item, index) => <p key={`${item.slot}-${index}`}>Zajęty termin: {item.slot} — {item.players} osób{item.privateSlot ? ", na wyłączność" : ", gra wspólna"}.</p>)}
       {capacityKnown ? lines.length === 0 ? <p>Brak niewygasłych blokad pojemności.</p> : <ul>{lines.map((line, index) => <li key={`${line}-${index}`}>{line}</li>)}</ul> : <p>Odczyt blokad pojemności nie powiódł się.</p>}
       {closures.map((block) => <p key={`${block.slot}-${block.reason}`}>Zamknięcie {block.slot === "day" ? "całego dnia" : block.slot}: {block.reason}</p>)}
     </div>
@@ -255,6 +270,7 @@ function LaterDates({
   players,
   privateSlot,
   today,
+  onSelect,
 }: {
   date: string;
   settings: CalendarSettings;
@@ -263,6 +279,7 @@ function LaterDates({
   players: number;
   privateSlot: boolean;
   today: string;
+  onSelect: (date: string) => void;
 }) {
   const dates = laterDatesInMonth(date, settings, schedule, holds, { players, privateSlot }, today);
   if (dates.length === 0) return <p>W tym miesiącu nie ma późniejszego dnia dla tej grupy.</p>;
@@ -270,7 +287,7 @@ function LaterDates({
     <div>
       <p>Inne dni w tym samym miesiącu</p>
       <ul>
-        {dates.map((item) => <li key={item}><a href={inquiryHref(item, { players, privateSlot })}>Zapytaj o {item}</a></li>)}
+        {dates.map((item) => <li key={item}><button type="button" onClick={() => onSelect(item)}>Zobacz {item}</button></li>)}
       </ul>
     </div>
   );
@@ -286,6 +303,7 @@ function DayButton({
   today,
   allowPast,
   capacityKnown,
+  currentTime,
   onSelect,
 }: {
   date: string;
@@ -297,9 +315,10 @@ function DayButton({
   today: string;
   allowPast: boolean;
   capacityKnown: boolean;
+  currentTime: string;
   onSelect: (date: string) => void;
 }) {
-  const day = evaluateDay(date, settings, schedule, usesOn(holds, date), { players, privateSlot }, today);
+  const day = evaluateDay(date, settings, schedule, usesOn(holds, date), { players, privateSlot }, today, currentTime);
   const tone = capacityKnown ? day.tone : "undecided";
   const dayNumber = String(Number(date.slice(-2)));
   const past = date < today && !allowPast;
@@ -309,16 +328,9 @@ function DayButton({
       <span className="availability__status-dot" aria-hidden="true" />
       <small>{capacityKnown ? shortLabel(tone) : "Nieznany"}</small>
       {capacityKnown && day.confirmedSlots > 0 ? <span className="availability__confirmed-count" aria-hidden="true"><span>{day.confirmedSlots}</span><span className="availability__confirmed-word"> {day.confirmedSlots === 1 ? "zajęty" : "zajęte"}</span></span> : null}
-      <span className="sr-only">{formatDate(date)}, {capacityKnown ? day.statusLabel : "Dostępność nieznana"}{capacityKnown && day.confirmedSlots > 0 ? `, ${day.confirmedSlots} potwierdzonych slotów` : ""}</span>
+      <span className="sr-only">{formatDate(date)}, {capacityKnown ? day.statusLabel : "Dostępność nieznana"}{capacityKnown && day.confirmedSlots > 0 ? `, ${day.confirmedSlots} zajętych slotów` : ""}</span>
     </button>
   );
-}
-
-function inquiryHref(date: string, options: { slot?: string; players: number; privateSlot: boolean }): string {
-  const query = [`data=${date}`, `gracze=${options.players}`];
-  if (options.slot) query.push(`slot=${options.slot}`);
-  query.push(`tryb=${options.privateSlot ? "prywatny" : "wspolny"}`);
-  return `/zapytaj-o-termin?${query.join("&")}`;
 }
 
 function usesOn(holds: ReadonlyArray<SlotUse & { date: string; expiresAt?: string }>, date: string): SlotUse[] {

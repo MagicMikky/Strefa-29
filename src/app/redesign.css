@@ -585,6 +585,39 @@ body {
   box-shadow: var(--shadow-dark);
 }
 
+.availability__slot > button {
+  justify-self: start;
+  color: #111510;
+  background: var(--paint) !important;
+  border-color: var(--paint) !important;
+}
+
+.online-booking-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 10px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.online-booking-form > div:first-child {
+  display: block;
+  padding: 15px;
+  background: var(--cream);
+  border-radius: var(--radius-sm);
+}
+
+.online-booking-form p { margin: 5px 0 0; }
+.online-booking-form label { display: grid; gap: 5px; font-weight: 700; }
+.online-booking-form label input:not([type="checkbox"]) { width: 100%; min-height: 44px; background: #fff; }
+.online-booking-form__privacy { display: flex !important; align-items: flex-start; font-weight: 400 !important; }
+.online-booking-form__privacy input { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 2px; }
+.online-booking-form__privacy a { padding: 0 !important; border: 0 !important; text-decoration: underline; }
+.online-booking-form__error { color: #8b3038; }
+.online-booking-form__success { padding: 12px; color: #175037; background: #e4f2e8; border-radius: var(--radius-sm); }
+.availability .online-booking-form button[type="submit"] { min-height: 46px; color: #111510; background: var(--paint); border-color: var(--paint); }
+.online-booking-form > small { color: var(--muted); }
+
 /* Standalone staff sign-in. */
 body:has(.panel-login) .site-header,
 body:has(.panel-login) .site-footer,

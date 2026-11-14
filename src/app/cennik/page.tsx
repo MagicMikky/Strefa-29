@@ -80,7 +80,7 @@ export default async function PricingPage() {
         }
         lead="Warianty opisują charakter gry. Kwotę, wyposażenie i warunki dla grupy potwierdza obsługa. Nic na tej stronie nie jest wiążącą ofertą."
       >
-        <ButtonLink href="/zapytaj-o-termin">Poproś o wycenę</ButtonLink>
+        <ButtonLink href="/rezerwacja">Poproś o wycenę</ButtonLink>
         <ButtonLink href="/oferta" variant="ghost">
           Poznaj pole
         </ButtonLink>
@@ -101,8 +101,7 @@ export default async function PricingPage() {
             ))}
           </div>
           <p className="section-footnote">
-            Wysłanie zapytania o pakiet nie rezerwuje terminu i nie zobowiązuje do zakupu.{" "}
-            <Link href="/rezerwacja">Sprawdź orientacyjną dostępność dni</Link>.
+            Wybór pakietu nie ustala jeszcze ceny końcowej. <Link href="/rezerwacja">Sprawdź termin i zarezerwuj</Link>.
           </p>
         </Container>
       </section>
@@ -115,8 +114,8 @@ export default async function PricingPage() {
               title="Rozszerzenia ustalane przed wizytą."
               body={`Ognisko: ${money(business.settings.campfirePrice)}. Grill: ${money(business.settings.grillPrice)}. Oba dodatki można wybrać razem. Ceny obejmują przygotowanie miejsca z drewnem lub węglem, bez produktów spożywczych.`}
             />
-            <ButtonLink href="/zapytaj-o-termin" variant="secondary">
-              Zapytaj o dodatki
+            <ButtonLink href="/rezerwacja" variant="secondary">
+              Sprawdź terminy
             </ButtonLink>
           </div>
           <ul className="pricing-addons__list">
@@ -161,7 +160,7 @@ export default async function PricingPage() {
       <CtaBand
         eyebrow="Potrzebujesz konkretnej wyceny?"
         title="Podaj liczbę osób i charakter wydarzenia."
-        body="Obsługa sprawdzi warunki, dostępność dodatków i przedstawi aktualną cenę. Zapytanie nie tworzy rezerwacji i nie uruchamia płatności."
+        body="Wybierz termin w kalendarzu. Rezerwacja zajmie pojemność slotu, a obsługa potwierdzi szczegóły i cenę. Strona nie przyjmuje płatności."
       />
     </div>
   );

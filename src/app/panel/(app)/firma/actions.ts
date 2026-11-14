@@ -62,7 +62,7 @@ function refreshPublicPages() {
   revalidatePath("/", "layout");
   revalidatePath("/kontakt");
   revalidatePath("/dojazd");
-  revalidatePath("/zapytaj-o-termin");
+  revalidatePath("/rezerwacja");
 }
 
 export async function saveCompanyDraftAction(form: FormData) {
