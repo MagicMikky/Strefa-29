@@ -60,13 +60,13 @@ describe("POST /api/staff/sign-in", () => {
     expect(missing.status).toBe(401);
     expect(findUnique).toHaveBeenCalledWith({
       where: { login: "kopik1230" },
-      select: { email: true, status: true },
+      select: { email: true, status: true, role: true },
     });
     expect(signInEmail).not.toHaveBeenCalled();
   });
 
   it("signs in through the stored staff email and does not echo the password", async () => {
-    findUnique.mockResolvedValue({ email: "kopik1230@staff.invalid", status: "active" });
+    findUnique.mockResolvedValue({ email: "kopik1230@staff.invalid", status: "active", role: "owner" });
     signInEmail.mockResolvedValue(new Response(null, { status: 200 }));
     const response = await POST(request({ login: "Kopik1230", password: "longpassword1" }));
     expect(response.status).toBe(200);
@@ -84,5 +84,11 @@ describe("POST /api/staff/sign-in", () => {
     expect(response.status).toBe(401);
     expect(signInEmail).not.toHaveBeenCalled();
     expect(await response.text()).not.toContain("longpassword1");
+  });
+
+  it("rejects customer credentials at the staff endpoint", async () => {
+    findUnique.mockResolvedValue({ email: "customer@example.com", status: "active", role: "member" });
+    expect((await POST(request({ email: "customer@example.com", password: "longpassword1" }))).status).toBe(401);
+    expect(signInEmail).not.toHaveBeenCalled();
   });
 });

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { getAuth, isAuthConfigured } from "@/lib/auth";
 import { getPrisma } from "@/lib/prisma";
-import { emailProblem, loginProblem, normalizeLogin } from "@/lib/staff/permissions";
+import { emailProblem, isStaffRole, loginProblem, normalizeLogin } from "@/lib/staff/permissions";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -40,17 +40,17 @@ export async function POST(request: Request) {
       if (emailProblem(raw)) return denied();
       const user = await getPrisma().user.findUnique({
         where: { email: raw.toLowerCase() },
-        select: { email: true, status: true },
+        select: { email: true, status: true, role: true },
       });
-      if (!user || user.status !== "active") return denied();
+      if (!user || user.status !== "active" || !isStaffRole(user.role)) return denied();
       email = user.email;
     } else {
       if (loginProblem(raw)) return denied();
       const user = await getPrisma().user.findUnique({
         where: { login: normalizeLogin(raw) },
-        select: { email: true, status: true },
+        select: { email: true, status: true, role: true },
       });
-      if (!user || user.status !== "active") return denied();
+      if (!user || user.status !== "active" || !isStaffRole(user.role)) return denied();
       email = user.email;
     }
   } catch {

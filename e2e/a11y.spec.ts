@@ -15,6 +15,8 @@ const routes = [
   "/regulamin",
   "/polityka-prywatnosci",
   "/cookies",
+  "/konto/logowanie",
+  "/konto/rejestracja",
 ];
 
 test.describe("accessibility smoke", () => {

@@ -37,7 +37,7 @@ export default async function LoginPage({
           <p className="panel-login__eyebrow">Paintball Strefa 29</p>
           <h1>Logowanie pracownika</h1>
           <p className="panel-login__lead">
-            Dostęp mają tylko konta utworzone przez właściciela. Publiczna rejestracja jest wyłączona.
+            Dostęp mają tylko konta pracowników utworzone przez właściciela. Konto klienta nie daje dostępu do tego panelu.
           </p>
           {notice || !configured ? (
             <p className="panel-login__notice" role="status">

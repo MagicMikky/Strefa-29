@@ -32,9 +32,10 @@ export function SiteHeader({ addressLabel }: { addressLabel: string }) {
             </Link>
           ))}
         </nav>
-        <Link className="site-header__address" href="/dojazd">
-          {addressLabel}
+        <Link className="site-header__address" href="/dojazd" title={addressLabel}>
+          Gdzie jesteśmy
         </Link>
+        <Link className="site-header__account" href="/konto">Moje konto</Link>
         <Link className="button button--header" href="/rezerwacja">
           <span>Zarezerwuj termin</span><Icon name="arrow" width={18} height={18} />
         </Link>
@@ -56,7 +57,8 @@ export function SiteHeader({ addressLabel }: { addressLabel: string }) {
               {item.label}<Icon name="arrow" width={20} height={20} />
             </Link>
           ))}
-          <Link href="/dojazd">Dojazd · {addressLabel}<Icon name="arrow" width={20} height={20} /></Link>
+          <Link href="/dojazd">Gdzie jesteśmy<Icon name="arrow" width={20} height={20} /></Link>
+          <Link href="/konto">Logowanie i rejestracja<Icon name="arrow" width={20} height={20} /></Link>
           <Link href="/faq">FAQ<Icon name="arrow" width={20} height={20} /></Link>
           <Link className="mobile-menu__cta" href="/rezerwacja">
             Zarezerwuj termin <Icon name="arrow" width={20} height={20} />

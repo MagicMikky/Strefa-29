@@ -1,5 +1,11 @@
 # STREFA 29 — rejestr decyzji właściciela (spójny z planem głównym)
 
+## Aktualizacja 2026-11-14 — publiczne konta klientów
+
+Właściciel jawnie zlecił publiczną rejestrację i logowanie klientów. Zakres: `/konto`, rejestracja imieniem, e-mailem i hasłem, logowanie oraz wylogowanie. Konto publiczne ma rolę `member` i nie daje dostępu do panelu pracowników. Konto pracownika nadal tworzy właściciel. Konto klienta nie jest automatycznie łączone ze starszymi rezerwacjami po adresie e-mail. Weryfikacja adresu, odzyskiwanie hasła i historia rezerwacji nie są częścią tego wdrożenia. Dotychczasowa blokada kont klientów w dokumentach dotyczyła braku osobnego zlecenia; to zlecenie ją zastępuje. Płatności online pozostają wyłączone.
+
+Nagłówek zawiera „Moje konto”; link do lokalizacji ma etykietę „Gdzie jesteśmy”.
+
 **Status:** kanoniczny rejestr od `main@14e082d`. Plan: `docs/STREFA29_MASTER_PLAN.md`. Starsze `docs/open-decisions.md` i `docs/STREFA29_REJESTR_DECYZJI_DO_USTALENIA.md` tylko tu odsyłają.
 
 **Data konsolidacji:** 2026-11-06  

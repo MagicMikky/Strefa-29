@@ -1,5 +1,7 @@
 # PAINTBALL STREFA 29 — JEDYNY PLAN NADRZĘDNY PROJEKTU
 
+> **Aktualizacja 2026-11-14:** Na osobne zlecenie właściciela dodano publiczne konta klientów: rejestracja, logowanie, własny ekran konta i wylogowanie. Nie przyznają uprawnień pracowników ani dostępu do rezerwacji innych osób. Szczegóły zakresu są na początku rejestru decyzji. Starsze wpisy o całkowitym braku kont klientów są historyczne.
+
 > **Aktualny stan:** Zatwierdzone zasady są w `STREFA29_DECYZJE_DO_USTALENIA.md`: grupy 8–50 osób, 50 osób na slot, 10:00/12:00/15:00/18:00 przez siedem dni, także święta; domyślna wyłączność i opcjonalna wspólna gra bez dopłaty. Klient nadal wysyła zapytanie, pracownik potwierdza wizytę lub dodaje wpis telefoniczny w panelu. Zadatek 500 zł i ognisko/grill po 200 zł są rozliczane poza stroną. Checkout i płatności online pozostają wyłączone. Datowane ustalenia dotyczące starej gałęzi `strefa-57` niżej są materiałem historycznym.
 
 **Wersja:** 2026-11-06 / Consolidation v2 — Sprint 0  

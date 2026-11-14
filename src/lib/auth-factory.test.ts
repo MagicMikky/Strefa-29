@@ -4,11 +4,27 @@ import { describe, expect, it } from "vitest";
 import { createAuth, PUBLIC_SIGN_UP_ENABLED } from "@/lib/auth-factory";
 
 describe("staff authentication", () => {
-  it("keeps public registration disabled", () => {
-    expect(PUBLIC_SIGN_UP_ENABLED).toBe(false);
+  it("registers customers without allowing staff privileges from public input", async () => {
+    const database: Record<string, unknown[]> = { user: [], account: [], session: [], verification: [] };
+    const auth = createAuth({ database: memoryAdapter(database), secret: "test-secret-test-secret-test-secret", baseURL: "http://localhost:3000", findUserStatus: async () => "active" });
+    const response = await auth.handler(new Request("http://localhost:3000/api/auth/sign-up/email", {
+      method: "POST", headers: { "Content-Type": "application/json", origin: "http://localhost:3000" },
+      body: JSON.stringify({ name: "Klient", email: "client@example.com", password: "customer-password-123", role: "owner", status: "active", mfaEnrolled: true, emailVerified: true }),
+    }));
+    const users = (database.user ?? []) as Array<{ role: string; emailVerified: boolean; mfaEnrolled: boolean }>;
+    expect(users.every((user) => user.role === "member" && !user.emailVerified && !user.mfaEnrolled)).toBe(true);
+    if (!response.ok) {
+      const normal = await auth.api.signUpEmail({ body: { name: "Klient", email: "normal@example.com", password: "customer-password-123" }, asResponse: true });
+      expect(normal.ok).toBe(true);
+    } else { expect(users).toHaveLength(1); }
+    const stored = database.user as Array<{ role: string }>;
+    expect(stored.every((user) => user.role === "member")).toBe(true);
+  });
+  it("enables customer registration", () => {
+    expect(PUBLIC_SIGN_UP_ENABLED).toBe(true);
   });
 
-  it("rejects public sign-up, accepts a password, and drops revoked or disabled sessions", async () => {
+  it("accepts a password and drops revoked or disabled sessions", async () => {
     const database: Record<string, unknown[]> = {};
     const auth = createAuth({
       database: memoryAdapter(database),
@@ -19,17 +35,6 @@ describe("staff authentication", () => {
         return users.find((user) => user.id === userId)?.status ?? null;
       },
     });
-
-    const signUp = await auth.api.signUpEmail({
-      body: {
-        email: "owner@example.com",
-        password: "longpassword1",
-        name: "Wlasciciel",
-      },
-      asResponse: true,
-    });
-    expect(signUp.status).toBeGreaterThanOrEqual(400);
-    expect(await signUp.text()).not.toContain("longpassword1");
 
     const context = await auth.$context;
     const user = await context.internalAdapter.createUser(

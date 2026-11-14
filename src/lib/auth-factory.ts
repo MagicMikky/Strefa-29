@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 
-export const PUBLIC_SIGN_UP_ENABLED = false;
+export const PUBLIC_SIGN_UP_ENABLED = true;
 
 const staffFields = {
   role: {
@@ -67,6 +67,7 @@ export function createAuth(options: {
       max: 30,
       storage: "memory",
       customRules: {
+        "/sign-up/email": { window: 10 * 60, max: 5 },
         "/sign-in/email": {
           window: 10 * 60,
           max: 5,
@@ -82,6 +83,15 @@ export function createAuth(options: {
       },
     },
     databaseHooks: {
+      user: {
+        create: {
+          before: async (user) => {
+            const name = user.name.trim();
+            if (name.length < 2 || name.length > 100 || /[<>\u0000-\u001f]/.test(name)) return false;
+            return { data: { ...user, name } };
+          },
+        },
+      },
       session: {
         create: {
           before: async (session) => {

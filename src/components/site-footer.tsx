@@ -48,7 +48,8 @@ export function SiteFooter({ business }: { business: BusinessBundle }) {
         <div>
           <Link href="/polityka-prywatnosci">Prywatność</Link>
           <Link href="/cookies">Cookies</Link>
-          <Link href="/panel/logowanie">Logowanie</Link>
+          <Link href="/konto">Moje konto</Link>
+          <Link href="/panel/logowanie">Panel pracownika</Link>
         </div>
       </div>
     </footer>
