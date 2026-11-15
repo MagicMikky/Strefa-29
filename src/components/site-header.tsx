@@ -10,7 +10,34 @@ import { mainNavigation } from "@/data/site";
 export function SiteHeader({ addressLabel }: { addressLabel: string }) {
   const pathname = usePathname();
   const [menuState, setMenuState] = useState({ open: false, pathname });
+  const [nickname, setNickname] = useState<string | null>(null);
   const open = menuState.open && menuState.pathname === pathname;
+  const accountLabel = nickname ? `Zalogowany jako ${nickname}` : "Moje konto";
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function updateNickname() {
+      try {
+        const response = await fetch("/api/account/header", { signal: controller.signal, cache: "no-store" });
+        const data = response.ok ? await response.json() : null;
+        if (!controller.signal.aborted) setNickname(typeof data?.nickname === "string" ? data.nickname : null);
+      } catch {
+        if (!controller.signal.aborted) setNickname(null);
+      }
+    }
+
+    function onPageShow(event: PageTransitionEvent) {
+      if (event.persisted) void updateNickname();
+    }
+
+    void updateNickname();
+    window.addEventListener("pageshow", onPageShow);
+    return () => {
+      controller.abort();
+      window.removeEventListener("pageshow", onPageShow);
+    };
+  }, [pathname]);
 
   useEffect(() => {
     document.body.dataset.menuOpen = open ? "true" : "false";
@@ -35,7 +62,9 @@ export function SiteHeader({ addressLabel }: { addressLabel: string }) {
         <Link className="site-header__address" href="/dojazd" title={addressLabel}>
           Gdzie jesteśmy
         </Link>
-        <Link className="site-header__account" href="/konto">Moje konto</Link>
+        <Link className="site-header__account" href="/konto" title={nickname ? accountLabel : undefined}>
+          {nickname ? <><span>Zalogowany jako</span>{" "}<strong>{nickname}</strong></> : accountLabel}
+        </Link>
         <Link className="button button--header" href="/rezerwacja">
           <span>Zarezerwuj termin</span><Icon name="arrow" width={18} height={18} />
         </Link>
@@ -58,7 +87,7 @@ export function SiteHeader({ addressLabel }: { addressLabel: string }) {
             </Link>
           ))}
           <Link href="/dojazd">Gdzie jesteśmy<Icon name="arrow" width={20} height={20} /></Link>
-          <Link href="/konto">Logowanie i rejestracja<Icon name="arrow" width={20} height={20} /></Link>
+          <Link href="/konto"><span className="mobile-menu__account-label">{nickname ? accountLabel : "Logowanie i rejestracja"}</span><Icon name="arrow" width={20} height={20} /></Link>
           <Link href="/faq">FAQ<Icon name="arrow" width={20} height={20} /></Link>
           <Link className="mobile-menu__cta" href="/rezerwacja">
             Zarezerwuj termin <Icon name="arrow" width={20} height={20} />

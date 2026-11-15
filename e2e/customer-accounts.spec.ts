@@ -25,6 +25,7 @@ test("customer can register, sign out and sign in but cannot access staff panel"
     expect((await registered).status()).toBe(200);
     await expect(page).toHaveURL(/\/konto$/);
     await expect(page.getByRole("heading", { name: "Witaj, Klient testowy!" })).toBeVisible();
+    await expect(page.locator(".site-header__account")).toHaveAccessibleName(`Zalogowany jako ${login}`);
     const user = await db.user.findUniqueOrThrow({ where: { email } });
     expect(user.role).toBe("member");
     expect(user.login).toBe(login);
@@ -37,6 +38,7 @@ test("customer can register, sign out and sign in but cannot access staff panel"
     await page.goto("/konto");
     await page.getByRole("button", { name: "Wyloguj się" }).click();
     await expect(page).toHaveURL(/\/konto\/logowanie$/);
+    await expect(page.locator(".site-header__account")).toHaveText("Moje konto");
     await page.getByLabel("Login lub e-mail", { exact: true }).fill(email);
     await page.getByLabel("Hasło", { exact: true }).fill(password);
     await page.getByRole("button", { name: "Zaloguj się", exact: true }).click();
