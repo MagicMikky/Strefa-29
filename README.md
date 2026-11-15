@@ -1,6 +1,6 @@
 # Paintball Strefa 29 — lokalny projekt
 
-Aktualne zasady: grupy 8–50 osób, starty 10:00, 12:00, 15:00 i 18:00 każdego dnia. Gra jest domyślnie na wyłączność; klient może bez dopłaty zgodzić się na dołączenie innych grup. Pracownik dodaje i zmienia rezerwacje telefoniczne w `/panel/rezerwacje`. Publiczny kalendarz nadal prowadzi do zgłoszenia bez płatności online.
+Aktualne zasady: grupy 8–50 osób, starty 10:00, 12:00, 15:00 i 18:00 każdego dnia. Gra jest domyślnie na wyłączność; klient może bez dopłaty zgodzić się na dołączenie innych grup. Pracownik dodaje i zmienia rezerwacje telefoniczne w `/panel/rezerwacje`. Publiczny kalendarz przyjmuje rezerwacje do akceptacji przez pracownika bez płatności online.
 
 Instrukcje uruchomienia projektu lokalnie i uruchomienia testów.
 
@@ -34,9 +34,17 @@ Dodatkowe sprawdzenia:
 
 Zmienne środowiskowe są opisane w `.env.example`. Indeksacja jest wyłączona, dopóki `NEXT_PUBLIC_ALLOW_INDEXING` nie ma wartości `true`, a `NEXT_PUBLIC_SITE_URL` nie jest publicznym adresem https. Zapis zgłoszenia wymaga `DATABASE_URL`. Zgłoszenia trafiają wyłącznie do PostgreSQL i panelu pracownika; aplikacja nie wysyła ich e-mailem. Bez `UPSTASH_REDIS_REST_URL` i `UPSTASH_REDIS_REST_TOKEN` limit zapytań działa w pamięci jednego procesu.
 
-Wersja 1.0 przyjmuje zapytanie i, gdy `DATABASE_URL` jest ustawiony, zapisuje je jako `Inquiry` w PostgreSQL. Samo wysłanie zapytania ani zmiana jego statusu nie zajmują terminu. Uprawniony pracownik może osobno potwierdzić wizytę na stronie szczegółów zgłoszenia; potwierdzenie zapisuje `ConfirmedSlot`. Wizyta na wyłączność zajmuje cały slot, a wspólne grupy mogą łącznie zająć do 50 miejsc. Pracownik może też dodać, poprawić i anulować wpis telefoniczny w `/panel/rezerwacje`. Nie ma płatności ani automatycznego checkoutu. Panel 1.5A i CMS właściciela 1.5B (treści, galeria, harmonogram, historia) oraz kalendarz dostępności są w kodzie. Kalendarz prowadzi do `/zapytaj-o-termin`. Checkout w `src/lib/business/checkout-gate.ts` ma `enabled: false`. Płatności opisane w `strona2_0.md` pozostają niezaimplementowane. Niezatwierdzone wartości są w `docs/STREFA29_DECYZJE_DO_USTALENIA.md`. Plan bieżący jest w `docs/STREFA29_MASTER_PLAN.md`.
+Starszy formularz przyjmuje zapytanie i, gdy `DATABASE_URL` jest ustawiony, zapisuje je jako `Inquiry` w PostgreSQL. Samo wysłanie zapytania ani zmiana jego statusu nie zajmują terminu. Uprawniony pracownik może osobno potwierdzić wizytę na stronie szczegółów zgłoszenia; potwierdzenie zapisuje `ConfirmedSlot`. Wizyta na wyłączność zajmuje cały slot, a wspólne grupy mogą łącznie zająć do 50 miejsc. Pracownik może też dodać, poprawić i anulować wpis telefoniczny w `/panel/rezerwacje`. Nie ma płatności ani automatycznego checkoutu. Panel 1.5A i CMS właściciela 1.5B (treści, galeria, harmonogram, historia) oraz kalendarz dostępności są w kodzie. Adres `/zapytaj-o-termin` przekierowuje do kalendarza `/rezerwacja`. Checkout w `src/lib/business/checkout-gate.ts` ma `enabled: false`. Płatności opisane w `strona2_0.md` pozostają niezaimplementowane. Niezatwierdzone wartości są w `docs/STREFA29_DECYZJE_DO_USTALENIA.md`. Plan bieżący jest w `docs/STREFA29_MASTER_PLAN.md`.
 
 Domyślny kalendarz pokazuje wszystkie dni z czterema slotami (10:00, 12:00, 15:00, 18:00). Administrator może zmienić dni tygodnia i ręcznie dodać blokadę dnia lub godziny w `/panel/harmonogram`; po zapisaniu wersji roboczej należy ją opublikować.
+
+## Potwierdzenia rezerwacji e-mailem
+
+Rezerwacja z `/rezerwacja` zajmuje miejsce od razu. Akceptacja w `/panel/rezerwacje-online` potwierdza wizytę i uruchamia wysyłkę do klienta. Skrzynka starszych zgłoszeń (`/panel/zgloszenia`) to osobny przepływ.
+
+1. W Resend [zweryfikuj własną domenę](https://resend.com/docs/dashboard/domains/introduction) i utwórz [klucz API do wysyłania](https://resend.com/docs/dashboard/api-keys/introduction).
+2. W lokalnym `.env.local` ustaw `BOOKING_FROM_EMAIL` na adres w zweryfikowanej domenie i `RESEND_API_KEY` na wartość klucza. Uruchom aplikację ponownie. Na hostingu ustaw obie wartości w konfiguracji środowiska aplikacji.
+3. Złóż rezerwację z adresem skrzynki testowej, zaakceptuj ją w panelu i sprawdź, czy wiadomość dotarła. Jeżeli konfiguracji brakuje lub wysyłka się nie powiedzie, rezerwacja pozostaje potwierdzona. Po usunięciu przyczyny użyj w panelu przycisku ponowienia wysyłki.
 
 Gdy formularz nie dochodzi:
 1. Sprawdź odpowiedź `/api/inquiry`: 503 oznacza brak zapisu albo niedostępny współdzielony limit, 409 oznacza konflikt klucza, 429 oznacza limit.
