@@ -81,8 +81,9 @@ jobs:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/strefa?schema=public
 
       - name: End-to-end and accessibility tests
-        run: npm run test:e2e
+        run: BETTER_AUTH_SECRET="$(openssl rand -hex 32)" npm run test:e2e
         env:
+          BETTER_AUTH_URL: http://127.0.0.1:3000
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/strefa?schema=public
           RATE_LIMIT_SALT: browser-tests-local-only-long-secret
 

@@ -4,7 +4,7 @@ import { PrismaClient } from "@prisma/client";
 
 import { shiftDate, warsawDate } from "@/lib/availability/model";
 import { fallbackBusiness } from "@/lib/business/model";
-import { createPhoneBooking, decideOnlineBooking, readConfirmedSlots, requestOnlineBooking } from "@/lib/confirmed-slots/store";
+import { changeConfirmedOnlineBooking, createPhoneBooking, decideOnlineBooking, readConfirmedSlots, requestOnlineBooking } from "@/lib/confirmed-slots/store";
 import { fallbackSchedule } from "@/lib/schedule/model";
 import { deliverBookingConfirmation } from "./email";
 import type { ValidBooking } from "./model";
@@ -104,5 +104,45 @@ describe.skipIf(!enabled)("online bookings on PostgreSQL", () => {
     const saved = await db.confirmedSlot.findUniqueOrThrow({ where: { id: first.id } });
     expect(saved.confirmationEmailStatus).toBe("pending");
     expect(await db.staffAudit.count({ where: { targetId: first.id } })).toBe(1);
+  });
+
+  it("moves capacity atomically, rejects stale updates, and sends the latest change or cancellation", async () => {
+    const movingDate = shiftDate(date, 1);
+    const original = await create({ ...booking("10:00", 8, true), date: movingDate });
+    const occupied = await create({ ...booking("12:00", 8, true), date: movingDate });
+    if (!original.ok || !occupied.ok) throw new Error("missing bookings");
+    const { id } = original;
+    await decideOnlineBooking(db, id, "confirmed", actorId);
+    const base = { id, revision: 0, actorId, now: new Date() };
+    const move = { kind: "change" as const, date: movingDate, slot: "12:00", players: 10, privateSlot: false };
+    expect(await changeConfirmedOnlineBooking(db, { ...base, change: move }, settings, schedule)).toBe("unavailable");
+    expect(await db.confirmedSlot.findUnique({ where: { id } })).toMatchObject({ slot: "10:00", notificationRevision: 0 });
+    expect(await changeConfirmedOnlineBooking(db, { ...base, change: { ...move, slot: "15:00" } }, settings, schedule)).toBe("updated");
+    expect(await changeConfirmedOnlineBooking(db, { ...base, change: { kind: "cancel" } }, settings, schedule)).toBe("stale");
+    expect((await readConfirmedSlots(db, movingDate)).filter((row) => row.date === movingDate).map((row) => row.slot)).toEqual(["12:00", "15:00"]);
+
+    const send = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 200 }));
+    vi.stubEnv("RESEND_API_KEY", "fake-key-for-test-only");
+    vi.stubEnv("BOOKING_FROM_EMAIL", "bookings@example.invalid");
+    try {
+      expect(await deliverBookingConfirmation(db, id, send, 0)).toBe("skipped");
+      expect(await deliverBookingConfirmation(db, id, send, 1)).toBe("sent");
+      const changed = JSON.parse(String(send.mock.calls[0][1]?.body));
+      expect(changed.subject).toContain("Zmiana rezerwacji");
+      expect(changed.text).toContain(`${movingDate}, godz. 15:00`);
+      expect(changed.text).toContain("Liczba graczy: 10");
+
+      expect(await changeConfirmedOnlineBooking(db, { ...base, revision: 1, change: { kind: "cancel" } }, settings, schedule)).toBe("updated");
+      expect((await readConfirmedSlots(db, movingDate)).filter((row) => row.date === movingDate).map((row) => row.slot)).toEqual(["12:00"]);
+      expect(await deliverBookingConfirmation(db, id, send, 2)).toBe("sent");
+      expect(await deliverBookingConfirmation(db, id, send, 2)).toBe("skipped");
+      const cancelled = JSON.parse(String(send.mock.calls[1][1]?.body));
+      expect(cancelled.subject).toContain("Anulowanie rezerwacji");
+      expect(cancelled.text).toContain(`${movingDate}, godz. 15:00`);
+      expect(send.mock.calls[0][1]?.headers).not.toEqual(send.mock.calls[1][1]?.headers);
+      expect(await db.staffAudit.count({ where: { targetId: id } })).toBe(3);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

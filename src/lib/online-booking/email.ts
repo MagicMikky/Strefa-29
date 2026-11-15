@@ -8,45 +8,56 @@ export function bookingMailConfig(): MailConfig | null {
   return apiKey && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(from) ? { apiKey, from } : null;
 }
 
-export async function sendAcceptedBookingEmail(booking: { id: string; date: string; slot: string; players: number; privateSlot: boolean; contactEmail: string }, config: MailConfig, send: typeof fetch = fetch): Promise<boolean> {
+export async function sendAcceptedBookingEmail(booking: { id: string; date: string; slot: string; players: number; privateSlot: boolean; contactEmail: string; status?: string; notificationRevision?: number }, config: MailConfig, send: typeof fetch = fetch): Promise<boolean> {
+  const revision = booking.notificationRevision ?? 0;
+  const cancelled = booking.status === "cancelled";
+  const subject = cancelled ? "Anulowanie rezerwacji" : revision ? "Zmiana rezerwacji" : "Potwierdzenie rezerwacji";
+  const introduction = cancelled
+    ? "Twoja rezerwacja gry w Paintball Strefa 29 została anulowana."
+    : revision ? "Dane Twojej rezerwacji w Paintball Strefa 29 zostały zmienione. Poniżej znajdziesz aktualne informacje."
+      : "Potwierdzamy rezerwację gry w Paintball Strefa 29.";
+  const details = cancelled
+    ? `Anulowany termin: ${booking.date}, godz. ${booking.slot}`
+    : `Termin: ${booking.date}, godz. ${booking.slot}\nLiczba graczy: ${booking.players}\nTryb: ${booking.privateSlot ? "na wyłączność" : "gra wspólna"}\nMiejsce: Żurawia 29, 80-298 Czaple.\n\nSzczegóły organizacyjne i rozliczenie ustalisz z obsługą poza stroną.`;
   const response = await send("https://api.resend.com/emails", {
     method: "POST",
-    headers: { Authorization: `Bearer ${config.apiKey}`, "Content-Type": "application/json", "Idempotency-Key": `booking-confirmed-${booking.id}` },
+    headers: { Authorization: `Bearer ${config.apiKey}`, "Content-Type": "application/json", "Idempotency-Key": revision ? `booking-${booking.id}-revision-${revision}` : `booking-confirmed-${booking.id}` },
     body: JSON.stringify({
       from: config.from,
       to: [booking.contactEmail],
-      subject: "Potwierdzenie rezerwacji — Paintball Strefa 29",
-      text: `Potwierdzamy rezerwację gry w Paintball Strefa 29.\n\nTermin: ${booking.date}, godz. ${booking.slot}\nLiczba graczy: ${booking.players}\nTryb: ${booking.privateSlot ? "na wyłączność" : "gra wspólna"}\nMiejsce: Żurawia 29, 80-298 Czaple.\n\nSzczegóły organizacyjne i rozliczenie ustalisz z obsługą poza stroną. W razie pytań zadzwoń: 577 203 783.`,
+      subject: `${subject} — Paintball Strefa 29`,
+      text: `${introduction}\n\n${details}\n\nW razie pytań zadzwoń: 577 203 783.`,
     }),
     signal: AbortSignal.timeout(10_000),
   });
   return response.ok;
 }
 
-export async function deliverBookingConfirmation(db: PrismaClient, id: string, send: typeof fetch = fetch): Promise<"sent" | "unavailable" | "failed" | "skipped"> {
+export async function deliverBookingConfirmation(db: PrismaClient, id: string, send: typeof fetch = fetch, revision?: number): Promise<"sent" | "unavailable" | "failed" | "skipped"> {
   const config = bookingMailConfig();
   if (!config) return "unavailable";
   const now = new Date();
+  const leaseUntil = new Date(now.getTime() + 60_000);
+  const booking = await db.confirmedSlot.findUnique({ where: { id } });
+  if (!booking?.contactEmail || (revision !== undefined && booking.notificationRevision !== revision)) return "skipped";
   const claim = await db.confirmedSlot.updateMany({
-    where: { id, source: "online", status: "confirmed", contactEmail: { not: null }, OR: [
+    where: { id, source: "online", status: { in: ["confirmed", "cancelled"] }, notificationRevision: booking.notificationRevision, OR: [
       { confirmationEmailStatus: { in: ["pending", "failed"] } },
       { confirmationEmailStatus: "sending", confirmationEmailLeaseUntil: { lt: now } },
     ] },
-    data: { confirmationEmailStatus: "sending", confirmationEmailLeaseUntil: new Date(now.getTime() + 60_000), confirmationEmailAttempts: { increment: 1 } },
+    data: { confirmationEmailStatus: "sending", confirmationEmailLeaseUntil: leaseUntil, confirmationEmailAttempts: { increment: 1 } },
   });
   if (!claim.count) return "skipped";
-  const booking = await db.confirmedSlot.findUnique({ where: { id } });
-  if (!booking?.contactEmail) return "skipped";
   let sent = false;
   try {
     sent = await sendAcceptedBookingEmail({ ...booking, contactEmail: booking.contactEmail }, config, send);
   } catch {
     sent = false;
   }
-  await db.confirmedSlot.update({ where: { id }, data: {
+  const updated = await db.confirmedSlot.updateMany({ where: { id, notificationRevision: booking.notificationRevision, confirmationEmailLeaseUntil: leaseUntil }, data: {
     confirmationEmailStatus: sent ? "sent" : "failed",
     confirmationEmailSentAt: sent ? new Date() : null,
     confirmationEmailLeaseUntil: null,
   } });
-  return sent ? "sent" : "failed";
+  return updated.count === 0 ? "skipped" : sent ? "sent" : "failed";
 }

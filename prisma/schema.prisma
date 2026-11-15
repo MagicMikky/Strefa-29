@@ -324,6 +324,7 @@ model ConfirmedSlot {
   confirmationEmailSentAt     DateTime?
   confirmationEmailLeaseUntil DateTime?
   confirmationEmailAttempts   Int       @default(0)
+  notificationRevision        Int       @default(0)
   cancelledAt                 DateTime?
   createdAt                   DateTime  @default(now())
   updatedAt                   DateTime  @updatedAt

@@ -17,7 +17,11 @@ export function canConfirmSlot(date: string, slot: string, settings: Settings, s
   if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) return false;
   return !schedule.blocks.some((block) => block.date === date && (block.slot === "day" || slotsOverlap(block.slot, slot, settings.slotDurationMinutes)));
 }
-async function lock(tx: Tx, date: string, slot: string) { await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`${date}|${slot}`}))`; }
+async function lock(tx: Tx, date: string, slot: string) {
+  // Different start times on the same day can overlap. Keep the slot lock for holds.
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(1, hashtext(${date}))`;
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`${date}|${slot}`}))`;
+}
 async function fits(tx: Tx, input: { date: string; slot: string; players: number; privateSlot: boolean; now: Date; excludeId?: string }, settings: Settings): Promise<boolean> {
   const [bookings, holds] = await Promise.all([
     tx.confirmedSlot.findMany({ where: { date: input.date, cancelledAt: null, ...(input.excludeId ? { id: { not: input.excludeId } } : {}) }, select: { slot: true, players: true, privateSlot: true } }),
@@ -36,7 +40,9 @@ export async function requestOnlineBooking(db: PrismaClient, booking: ValidBooki
   return db.$transaction(async (tx) => {
     await lock(tx, booking.date, booking.slot);
     const existing = await tx.confirmedSlot.findUnique({ where: { idempotencyKey } });
-    if (existing) return existing.contentHash === contentHash ? { ok: true, id: existing.id, status: existing.status } : { ok: false, error: "conflict" };
+    if (existing) return existing.contentHash === contentHash && !existing.cancelledAt && existing.notificationRevision === 0
+      ? { ok: true, id: existing.id, status: existing.status }
+      : { ok: false, error: "conflict" };
     if (!await fits(tx, { date: booking.date, slot: booking.slot, players: booking.players, privateSlot: booking.privateSlot, now }, settings)) return { ok: false, error: "unavailable" };
     const created = await tx.confirmedSlot.create({ data: {
       id: randomUUID(), idempotencyKey, contentHash, date: booking.date, slot: booking.slot, players: booking.players,
@@ -44,6 +50,63 @@ export async function requestOnlineBooking(db: PrismaClient, booking: ValidBooki
       contactPhone: booking.phone, contactEmail: booking.email, privacyNoticeVersion: booking.privacyNoticeVersion,
     } });
     return { ok: true, id: created.id, status: created.status };
+  });
+}
+
+type OnlineChange = { kind: "cancel" } | { kind: "change"; date: string; slot: string; players: number; privateSlot: boolean };
+
+export async function changeConfirmedOnlineBooking(
+  db: PrismaClient,
+  input: { id: string; revision: number; actorId: string; now: Date; change: OnlineChange },
+  settings: Settings,
+  schedule: ScheduleCatalog,
+): Promise<"updated" | "unchanged" | "stale" | "invalid" | "unavailable" | "sending"> {
+  const { id, revision, actorId, now, change } = input;
+  if (change.kind === "change" && (!canConfirmSlot(change.date, change.slot, settings, schedule, now) || !validPlayers(change.players, settings))) return "invalid";
+
+  return db.$transaction(async (tx) => {
+    const booking = await tx.confirmedSlot.findUnique({ where: { id } });
+    if (!booking || booking.source !== "online" || booking.status !== "confirmed" || booking.cancelledAt || booking.notificationRevision !== revision) return "stale";
+    if (booking.date < warsawDate(now) || (booking.date === warsawDate(now) && booking.slot <= warsawTime(now))) return "invalid";
+
+    const keys = new Set([`${booking.date}|${booking.slot}`]);
+    if (change.kind === "change") keys.add(`${change.date}|${change.slot}`);
+    for (const key of [...keys].sort()) {
+      const [date, slot] = key.split("|");
+      await lock(tx, date, slot);
+    }
+
+    if (change.kind === "change") {
+      if (booking.date === change.date && booking.slot === change.slot && booking.players === change.players && booking.privateSlot === change.privateSlot) return "unchanged";
+      if (!await fits(tx, { ...change, now, excludeId: id }, settings)) return "unavailable";
+    }
+
+    const update = await tx.confirmedSlot.updateMany({
+      where: {
+        id, status: "confirmed", cancelledAt: null, notificationRevision: revision,
+        NOT: { confirmationEmailStatus: "sending", confirmationEmailLeaseUntil: { gt: now } },
+      },
+      data: {
+        ...(change.kind === "cancel"
+          ? { status: "cancelled", cancelledAt: now }
+          : { date: change.date, slot: change.slot, players: change.players, privateSlot: change.privateSlot }),
+        notificationRevision: { increment: 1 },
+        confirmationEmailStatus: "pending",
+        confirmationEmailSentAt: null,
+        confirmationEmailLeaseUntil: null,
+        confirmationEmailAttempts: 0,
+      },
+    });
+    if (!update.count) {
+      const current = await tx.confirmedSlot.findUnique({ where: { id }, select: { notificationRevision: true } });
+      return current?.notificationRevision === revision ? "sending" : "stale";
+    }
+
+    const action = change.kind === "cancel"
+      ? `online_booking_cancelled:${booking.date}:${booking.slot}`
+      : `online_booking_changed:${booking.date}:${booking.slot}:${booking.players}:${booking.privateSlot}:${change.date}:${change.slot}:${change.players}:${change.privateSlot}`;
+    await tx.staffAudit.create({ data: { id: randomUUID(), actorId, action, targetId: id } });
+    return "updated";
   });
 }
 
