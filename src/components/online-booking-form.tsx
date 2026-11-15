@@ -22,6 +22,8 @@ export function OnlineBookingForm({ date, slot, players, privateSlot, onSuccess 
       phone: String(values.get("phone") ?? ""),
       email: String(values.get("email") ?? ""),
       privacyAccepted: values.get("privacyAccepted") === "on",
+      rentalRulesAccepted: values.get("rentalRulesAccepted") === "on",
+      minorsStatementAccepted: values.get("minorsStatementAccepted") === "on",
       website: String(values.get("website") ?? ""),
     };
     requestKey.current ??= crypto.randomUUID();
@@ -56,6 +58,16 @@ export function OnlineBookingForm({ date, slot, players, privateSlot, onSuccess 
       <label>E-mail do potwierdzenia<input name="email" type="email" autoComplete="email" maxLength={254} required disabled={busy || feedback?.kind === "success"} />{errors.email ? <small role="alert">{errors.email}</small> : null}</label>
       <label className="online-booking-form__privacy"><input name="privacyAccepted" type="checkbox" required disabled={busy || feedback?.kind === "success"} /><span>Zapoznałem się z <a href="/polityka-prywatnosci" target="_blank" rel="noopener noreferrer">polityką prywatności</a>. Dane służą obsłudze rezerwacji.</span></label>
       {errors.privacyAccepted ? <small role="alert">{errors.privacyAccepted}</small> : null}
+      <label className="online-booking-form__privacy">
+        <input name="rentalRulesAccepted" type="checkbox" required disabled={busy || feedback?.kind === "success"} aria-invalid={Boolean(errors.rentalRulesAccepted)} aria-describedby={errors.rentalRulesAccepted ? "booking-rental-rules-error" : undefined} />
+        <span>Akceptuję <a href="/dokumenty/regulamin-wynajmu-sprzetu-paintball.pdf" target="_blank" rel="noopener noreferrer">regulamin wynajmu sprzętu paintball (PDF)</a>.</span>
+      </label>
+      {errors.rentalRulesAccepted ? <small id="booking-rental-rules-error" role="alert">{errors.rentalRulesAccepted}</small> : null}
+      <label className="online-booking-form__privacy">
+        <input name="minorsStatementAccepted" type="checkbox" required disabled={busy || feedback?.kind === "success"} aria-invalid={Boolean(errors.minorsStatementAccepted)} aria-describedby={errors.minorsStatementAccepted ? "booking-minors-statement-error" : undefined} />
+        <span>Zapoznałem się z <a href="/dokumenty/oswiadczenie-dla-niepelnoletnich.pdf" target="_blank" rel="noopener noreferrer">oświadczeniem dla uczestników niepełnoletnich (PDF)</a>. Akceptuję wymóg zgody opiekuna prawnego, jeśli w grupie są osoby poniżej 18 lat.</span>
+      </label>
+      {errors.minorsStatementAccepted ? <small id="booking-minors-statement-error" role="alert">{errors.minorsStatementAccepted}</small> : null}
       <label className="sr-only" aria-hidden="true">Strona internetowa<input name="website" tabIndex={-1} autoComplete="off" /></label>
       {feedback ? <p role={feedback.kind === "error" ? "alert" : "status"} className={`online-booking-form__${feedback.kind}`}>{feedback.message}</p> : null}
       <button type="submit" disabled={busy || feedback?.kind === "success"}>{busy ? "Zapisuję…" : "Zarezerwuj termin"}</button>

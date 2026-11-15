@@ -40,8 +40,24 @@ test("booking occupies the selected slot while staff approval is pending", async
     await page.locator("input[name='phone']").fill("577203783");
     await page.locator("input[name='email']").fill(email);
     await page.locator("input[name='privacyAccepted']").check();
+    const submit = page.getByRole("button", { name: "Zarezerwuj termin", exact: true }).last();
+    for (const [name, document] of [
+      ["rentalRulesAccepted", "regulamin-wynajmu-sprzetu-paintball.pdf"],
+      ["minorsStatementAccepted", "oswiadczenie-dla-niepelnoletnich.pdf"],
+    ]) {
+      const path = `/dokumenty/${document}`;
+      const link = page.locator(`form a[href='${path}']`);
+      await expect(link).toBeVisible();
+      const pdf = await page.request.get(path);
+      expect(pdf.ok()).toBe(true);
+      expect(pdf.headers()["content-type"]).toContain("application/pdf");
+      const checkbox = page.locator(`input[name='${name}']`);
+      await submit.click();
+      await expect(checkbox).toBeFocused();
+      await checkbox.check();
+    }
     const bookingResponse = page.waitForResponse((response) => response.url().endsWith("/api/bookings"));
-    await page.getByRole("button", { name: "Zarezerwuj termin", exact: true }).last().click();
+    await submit.click();
     const savedResponse = await bookingResponse;
     expect(savedResponse.status(), await savedResponse.text()).toBe(201);
     await expect(page.getByRole("status")).toContainText("czeka na decyzję pracownika");

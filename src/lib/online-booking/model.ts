@@ -12,12 +12,19 @@ export interface OnlineBookingInput {
   phone: string;
   email: string;
   privacyAccepted: boolean;
+  rentalRulesAccepted: boolean;
+  minorsStatementAccepted: boolean;
   website?: string;
 }
 
 export type BookingField = Exclude<keyof OnlineBookingInput, "website">;
 export type BookingErrors = Partial<Record<BookingField, string>>;
-export type ValidBooking = Omit<OnlineBookingInput, "website"> & { privacyAccepted: true; privacyNoticeVersion: string };
+export type ValidBooking = Omit<OnlineBookingInput, "website"> & {
+  privacyAccepted: true;
+  rentalRulesAccepted: true;
+  minorsStatementAccepted: true;
+  privacyNoticeVersion: string;
+};
 
 const textControls = /[\u0000-\u001f\u007f<>]/;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -45,8 +52,19 @@ export function validateOnlineBooking(input: unknown, settings: { minPlayersPerB
   if (!/^[+0-9 ()-]+$/.test(phone) || digits.length < 7 || digits.length > 15 || phone.length > 30) errors.phone = "Podaj poprawny numer telefonu.";
   if (email.length > 254 || !emailPattern.test(email) || textControls.test(email)) errors.email = "Podaj poprawny adres e-mail do potwierdzenia.";
   if (source.privacyAccepted !== true) errors.privacyAccepted = "Potwierdź zapoznanie się z polityką prywatności.";
+  if (source.rentalRulesAccepted !== true) errors.rentalRulesAccepted = "Zaakceptuj regulamin wynajmu sprzętu paintball.";
+  if (source.minorsStatementAccepted !== true) errors.minorsStatementAccepted = "Potwierdź zapoznanie się z oświadczeniem dla uczestników niepełnoletnich.";
   if (Object.keys(errors).length) return { ok: false, errors };
-  return { ok: true, data: { date, slot, players: players as number, privateSlot: privateSlot as boolean, name, phone, email, privacyAccepted: true, privacyNoticeVersion: PRIVACY_NOTICE_VERSION } };
+  return {
+    ok: true,
+    data: {
+      date, slot, players: players as number, privateSlot: privateSlot as boolean, name, phone, email,
+      privacyAccepted: true,
+      privacyNoticeVersion: PRIVACY_NOTICE_VERSION,
+      rentalRulesAccepted: true,
+      minorsStatementAccepted: true,
+    },
+  };
 }
 
 export function bookingContentHash(booking: ValidBooking): string {

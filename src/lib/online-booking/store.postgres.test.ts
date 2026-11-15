@@ -19,7 +19,7 @@ describe.skipIf(!enabled)("online bookings on PostgreSQL", () => {
   const actorId = randomUUID();
   const ids: string[] = [];
   const phoneIds: string[] = [];
-  const booking = (slot: string, players: number, privateSlot: boolean): ValidBooking => ({ date, slot, players, privateSlot, name: "Testowa grupa", phone: "577203783", email: "test@example.invalid", privacyAccepted: true, privacyNoticeVersion: "1.1" });
+  const booking = (slot: string, players: number, privateSlot: boolean): ValidBooking => ({ date, slot, players, privateSlot, name: "Testowa grupa", phone: "577203783", email: "test@example.invalid", privacyAccepted: true, privacyNoticeVersion: "1.1", rentalRulesAccepted: true, minorsStatementAccepted: true });
   const create = async (value: ValidBooking) => {
     const result = await requestOnlineBooking(db, value, randomUUID(), new Date(), settings, schedule);
     if (result.ok) ids.push(result.id);
