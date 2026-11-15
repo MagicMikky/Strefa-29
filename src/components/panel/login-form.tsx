@@ -38,7 +38,7 @@ export function LoginForm({ disabled }: { disabled: boolean }) {
   return (
     <form className="panel-login-form" onSubmit={onSubmit}>
       <label htmlFor="staff-login">
-        Login
+        Login lub e-mail
         <input
           id="staff-login"
           name="login"

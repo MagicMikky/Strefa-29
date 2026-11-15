@@ -9,14 +9,14 @@ describe("staff authentication", () => {
     const auth = createAuth({ database: memoryAdapter(database), secret: "test-secret-test-secret-test-secret", baseURL: "http://localhost:3000", findUserStatus: async () => "active" });
     const response = await auth.handler(new Request("http://localhost:3000/api/auth/sign-up/email", {
       method: "POST", headers: { "Content-Type": "application/json", origin: "http://localhost:3000" },
-      body: JSON.stringify({ name: "Klient", email: "client@example.com", password: "customer-password-123", role: "owner", status: "active", mfaEnrolled: true, emailVerified: true }),
+      body: JSON.stringify({ name: "Klient", login: "Klient.Test", email: "client@example.com", password: "customer-password-123", role: "owner", status: "active", mfaEnrolled: true, emailVerified: true }),
     }));
     const users = (database.user ?? []) as Array<{ role: string; emailVerified: boolean; mfaEnrolled: boolean }>;
     expect(users.every((user) => user.role === "member" && !user.emailVerified && !user.mfaEnrolled)).toBe(true);
     if (!response.ok) {
       const normal = await auth.api.signUpEmail({ body: { name: "Klient", email: "normal@example.com", password: "customer-password-123" }, asResponse: true });
       expect(normal.ok).toBe(true);
-    } else { expect(users).toHaveLength(1); }
+    } else { expect(users).toHaveLength(1); expect(database.user[0]).toMatchObject({ login: "klient.test" }); }
     const stored = database.user as Array<{ role: string }>;
     expect(stored.every((user) => user.role === "member")).toBe(true);
   });

@@ -1,9 +1,11 @@
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
+import { loginProblem, normalizeLogin } from "@/lib/staff/permissions";
 
 export const PUBLIC_SIGN_UP_ENABLED = true;
 
 const staffFields = {
+  login: { type: "string" as const, required: false as const, input: true as const },
   role: {
     type: "string" as const,
     required: false,
@@ -88,7 +90,16 @@ export function createAuth(options: {
           before: async (user) => {
             const name = user.name.trim();
             if (name.length < 2 || name.length > 100 || /[<>\u0000-\u001f]/.test(name)) return false;
-            return { data: { ...user, name } };
+            const login = (user as { login?: string | null }).login;
+            if (login != null && loginProblem(login)) return false;
+            return { data: { ...user, name, ...(login != null ? { login: normalizeLogin(login) } : {}) } };
+          },
+        },
+        update: {
+          before: async (user) => {
+            const login = (user as { login?: string | null }).login;
+            if (login != null && loginProblem(login)) return false;
+            return { data: { ...user, ...(login != null ? { login: normalizeLogin(login) } : {}) } };
           },
         },
       },

@@ -1,5 +1,9 @@
 # STREFA 29 — rejestr decyzji właściciela (spójny z planem głównym)
 
+## Aktualizacja 2026-11-15 — login lub e-mail
+
+Logowanie obsługuje login i e-mail. Nowi klienci wybierają unikalny login przy rejestracji; jest normalizowany do małych liter. Konta utworzone wcześniej bez loginu nadal logują się e-mailem. Istniejący login właściciela działa także na ogólnej stronie logowania, skąd właściciel może przejść do panelu pracowników. Uprawnienia pozostają sprawdzane po stronie serwera.
+
 ## Aktualizacja 2026-11-14 — publiczne konta klientów
 
 Właściciel jawnie zlecił publiczną rejestrację i logowanie klientów. Zakres: `/konto`, rejestracja imieniem, e-mailem i hasłem, logowanie oraz wylogowanie. Konto publiczne ma rolę `member` i nie daje dostępu do panelu pracowników. Konto pracownika nadal tworzy właściciel. Konto klienta nie jest automatycznie łączone ze starszymi rezerwacjami po adresie e-mail. Weryfikacja adresu, odzyskiwanie hasła i historia rezerwacji nie są częścią tego wdrożenia. Dotychczasowa blokada kont klientów w dokumentach dotyczyła braku osobnego zlecenia; to zlecenie ją zastępuje. Płatności online pozostają wyłączone.
