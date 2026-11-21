@@ -112,7 +112,7 @@ export const packages: OfferPackage[] = [
   {
     id: "pelne-natarcie",
     name: "Pełne natarcie",
-    eyebrow: "Najczęstszy wybór",
+    eyebrow: "Więcej rozgrywki",
     price: "Cena po ustaleniu z obsługą",
     description:
       "Więcej amunicji i swobody dla ekip, które chcą rozegrać kilka intensywnych scenariuszy.",

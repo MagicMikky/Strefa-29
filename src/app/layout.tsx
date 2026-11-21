@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Source_Sans_3 } from "next/font/google";
 import type { ReactNode } from "react";
+import { MobileBookingBar } from "@/components/mobile-booking-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { CookieConsent } from "@/components/cookie-consent";
@@ -10,6 +11,7 @@ import { getPublishedSiteCopy } from "@/lib/content/public";
 import { searchRobots } from "@/lib/seo";
 import "./globals.css";
 import "./redesign.css";
+import "./tactical.css";
 
 const display = Barlow_Condensed({
   subsets: ["latin", "latin-ext"],
@@ -60,8 +62,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#111510",
-  colorScheme: "light",
+  themeColor: "#111511",
+  colorScheme: "dark",
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
@@ -91,6 +93,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <SiteHeader addressLabel={`${business.profile.street}, ${business.profile.city}`} />
         <main id="main-content">{children}</main>
         <SiteFooter business={business} />
+        <MobileBookingBar />
         <CookieConsent />
         <script
           type="application/ld+json"

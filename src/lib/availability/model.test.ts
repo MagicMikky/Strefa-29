@@ -10,6 +10,16 @@ const day = "2026-11-14";
 const request = { players: 8, privateSlot: true };
 
 describe("availability calendar", () => {
+  it("fills complete weeks with adjacent dates across month and year boundaries", () => {
+    const november = monthCells(2026, 11);
+    expect(november).toHaveLength(42);
+    expect(november[0]).toEqual({ date: "2026-10-26", inMonth: false });
+    expect(november.at(-1)).toEqual({ date: "2026-12-06", inMonth: false });
+    expect(november.filter((cell) => cell.inMonth)).toHaveLength(30);
+    expect(monthCells(2024, 2).some((cell) => cell.date === "2024-02-29" && cell.inMonth)).toBe(true);
+    expect(monthCells(2027, 1)[0].date).toBe("2026-12-28");
+    expect(monthCells(2026, 12).at(-1)?.date).toBe("2027-01-03");
+  });
   it("opens four slots on all seven days, including weekends and holidays", () => {
     for (const date of ["2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-15"]) {
       const result = evaluateDay(date, settings, schedule, [], request, today);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 
 import type { BusinessSettingsInput } from "@/lib/business/model";
 import type { ScheduleCatalog } from "@/lib/schedule/model";
@@ -22,7 +22,11 @@ export function AvailabilityCalendar({
   capacityKnown = true,
   allowPast = false,
   showOperations = false,
+  initialDate,
+  initialPlayers,
 }: {
+  initialDate?: string;
+  initialPlayers?: number;
   settings: CalendarSettings;
   schedule: ScheduleCatalog;
   today: string;
@@ -33,16 +37,19 @@ export function AvailabilityCalendar({
   allowPast?: boolean;
   showOperations?: boolean;
 }) {
-  const [cursor, setCursor] = useState(today.slice(0, 7));
+  const [cursor, setCursor] = useState((initialDate ?? today).slice(0, 7));
   const [view, setView] = useState<"month" | "week" | "day">("month");
-  const [weekAnchor, setWeekAnchor] = useState(today);
-  const [dayAnchor, setDayAnchor] = useState(today);
-  const [players, setPlayers] = useState(settings.minPlayersPerBooking);
+  const [weekAnchor, setWeekAnchor] = useState(initialDate ?? today);
+  const [dayAnchor, setDayAnchor] = useState(initialDate ?? today);
+  const [players, setPlayers] = useState(initialPlayers && Number.isInteger(initialPlayers) ? Math.min(settings.maxPlayersPerSlot, Math.max(settings.minPlayersPerBooking, initialPlayers)) : settings.minPlayersPerBooking);
   const [privateSlot, setPrivateSlot] = useState(true);
-  const [selected, setSelected] = useState("");
+  const [selected, setSelected] = useState(initialDate ?? "");
+  const [highlighted, setHighlighted] = useState(initialDate ?? "");
+  const [focusDate, setFocusDate] = useState("");
+  const gridRef = useRef<HTMLDivElement>(null);
   const [bookingSlot, setBookingSlot] = useState("");
   const [newBookings, setNewBookings] = useState<Array<{ date: string; slot: string; players: number; privateSlot: boolean }>>([]);
-  const selectDay = (date: string) => { setBookingSlot(""); setSelected(date); };
+  const selectDay = (date: string) => { setCursor(date.slice(0, 7)); setWeekAnchor(date); setDayAnchor(date); setHighlighted(date); setBookingSlot(""); setSelected(date); };
   const reserve = (date: string, slot: string) => { setBookingSlot(slot); setSelected(date); };
   const uses = [
     ...holds,
@@ -67,7 +74,7 @@ export function AvailabilityCalendar({
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setSelected("");
       if (event.key === "Tab") {
-        const controls = Array.from(sheetRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]') ?? []);
+        const controls = Array.from(sheetRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled])') ?? []);
         if (controls.length === 0) return;
         const first = controls[0];
         const last = controls[controls.length - 1];
@@ -81,6 +88,33 @@ export function AvailabilityCalendar({
       openerRef.current?.focus();
     };
   }, [selected]);
+
+  useEffect(() => {
+    if (focusDate) gridRef.current?.querySelector<HTMLButtonElement>(`[data-date="${focusDate}"]`)?.focus();
+  }, [focusDate]);
+
+  function navigateDates(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (!(event.target instanceof HTMLButtonElement)) return;
+    const date = event.target.dataset.date;
+    if (!date) return;
+    let next = date;
+    if (event.key === "ArrowRight") next = shiftDate(date, 1);
+    else if (event.key === "ArrowLeft") next = shiftDate(date, -1);
+    else if (event.key === "ArrowDown") next = shiftDate(date, 7);
+    else if (event.key === "ArrowUp") next = shiftDate(date, -7);
+    else if (event.key === "Home") next = weekDates(date)[0];
+    else if (event.key === "End") next = weekDates(date)[6];
+    else if (event.key === "PageUp" || event.key === "PageDown") {
+      const target = shiftMonth(date.slice(0, 7), event.key === "PageUp" ? -1 : 1);
+      const [targetYear, targetMonth] = target.split("-").map(Number);
+      const last = new Date(Date.UTC(targetYear, targetMonth, 0)).getUTCDate();
+      next = `${target}-${String(Math.min(Number(date.slice(-2)), last)).padStart(2, "0")}`;
+    } else return;
+    event.preventDefault();
+    if (!allowPast && next < today) next = today;
+    setCursor(next.slice(0, 7));
+    setFocusDate(next);
+  }
 
   function moveCursor(direction: -1 | 1) {
     if (view === "month") setCursor(shiftMonth(cursor, direction));
@@ -134,7 +168,7 @@ export function AvailabilityCalendar({
       </div>
       <div className="availability__legend">
         <span><i className="is-open" aria-hidden="true" /> Dostępny</span>
-        <span><i className="is-limited" aria-hidden="true" /> Mało miejsc</span>
+        <span><i className="is-limited" aria-hidden="true" /> Częściowo zajęty</span>
         <span><i className="is-unavailable" aria-hidden="true" /> Niedostępny</span>
         <span><i className="is-undecided" aria-hidden="true" /> Nieustalony</span>
         <span><i className="is-confirmed" aria-hidden="true" /> Zajęty slot</span>
@@ -144,10 +178,10 @@ export function AvailabilityCalendar({
           <div className="availability__weekdays" aria-hidden="true">
             {["Pn", "Wt", "Śr", "Cz", "Pt", "Sb", "Nd"].map((day) => <span key={day}>{day}</span>)}
           </div>
-          <div className="availability__grid">
-            {cells.map((cell, index) => cell.inMonth ? (
-              <DayButton key={cell.date} allowPast={allowPast} capacityKnown={capacityKnown} currentTime={currentTime} date={cell.date} holds={uses} players={players} privateSlot={privateSlot} schedule={schedule} settings={settings} today={today} onSelect={selectDay} />
-            ) : <span className="availability__empty" key={`empty-${index}`} />)}
+          <div className="availability__grid" ref={gridRef} onKeyDown={navigateDates} role="group" aria-label="Dni miesiąca. Nawiguj strzałkami, Home, End oraz Page Up i Page Down.">
+            {cells.map((cell) => (
+              <DayButton key={cell.date} outside={!cell.inMonth} selected={highlighted === cell.date} allowPast={allowPast} capacityKnown={capacityKnown} currentTime={currentTime} date={cell.date} holds={uses} players={players} privateSlot={privateSlot} schedule={schedule} settings={settings} today={today} onSelect={selectDay} />
+            ))}
           </div>
         </>
       ) : (
@@ -295,6 +329,8 @@ function LaterDates({
 
 function DayButton({
   date,
+  outside,
+  selected,
   settings,
   schedule,
   holds,
@@ -307,6 +343,8 @@ function DayButton({
   onSelect,
 }: {
   date: string;
+  outside: boolean;
+  selected: boolean;
   settings: CalendarSettings;
   schedule: ScheduleCatalog;
   holds: ReadonlyArray<SlotUse & { date: string }>;
@@ -323,12 +361,12 @@ function DayButton({
   const dayNumber = String(Number(date.slice(-2)));
   const past = date < today && !allowPast;
   return (
-    <button className={`${toneClass(tone)}${date === today ? " is-today" : ""}`} disabled={past} type="button" onClick={() => onSelect(date)}>
+    <button className={`${toneClass(tone)}${date === today ? " is-today" : ""}${outside ? " is-outside" : ""}${date < today ? " is-past" : ""}`} aria-pressed={selected} aria-current={date === today ? "date" : undefined} data-date={date} disabled={past} type="button" onClick={() => onSelect(date)}>
       <b>{dayNumber}</b>
       <span className="availability__status-dot" aria-hidden="true" />
-      <small>{capacityKnown ? shortLabel(tone) : "Nieznany"}</small>
+      <small>{date < today ? "Miniony" : capacityKnown ? shortLabel(tone) : "Nieznany"}</small>
       {capacityKnown && day.confirmedSlots > 0 ? <span className="availability__confirmed-count" aria-hidden="true"><span>{day.confirmedSlots}</span><span className="availability__confirmed-word"> {day.confirmedSlots === 1 ? "zajęty" : "zajęte"}</span></span> : null}
-      <span className="sr-only">{formatDate(date)}, {capacityKnown ? day.statusLabel : "Dostępność nieznana"}{capacityKnown && day.confirmedSlots > 0 ? `, ${day.confirmedSlots} zajętych slotów` : ""}</span>
+      <span className="sr-only">{formatDate(date)}{outside ? ", sąsiedni miesiąc" : ""}, {date < today ? "Termin miniony" : capacityKnown ? day.statusLabel : "Dostępność nieznana"}{capacityKnown && day.confirmedSlots > 0 ? `, ${day.confirmedSlots} zajętych slotów` : ""}</span>
     </button>
   );
 }

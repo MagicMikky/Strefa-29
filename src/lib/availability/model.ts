@@ -131,18 +131,14 @@ export function laterDatesInMonth(
 }
 
 export function monthCells(year: number, month: number): Array<{ date: string; inMonth: boolean }> {
-  const first = (new Date(Date.UTC(year, month - 1, 1, 12)).getUTCDay() + 6) % 7;
+  const first = `${year}-${String(month).padStart(2, "0")}-01`;
+  const start = weekDates(first)[0];
   const days = new Date(Date.UTC(year, month, 0, 12)).getUTCDate();
-  const cells: Array<{ date: string; inMonth: boolean }> = [];
-  for (let index = 0; index < first; index += 1) cells.push({ date: "", inMonth: false });
-  for (let day = 1; day <= days; day += 1) {
-    cells.push({
-      date: `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
-      inMonth: true,
-    });
-  }
-  while (cells.length % 7 !== 0) cells.push({ date: "", inMonth: false });
-  return cells;
+  const offset = (new Date(`${first}T12:00:00Z`).getUTCDay() + 6) % 7;
+  return Array.from({ length: Math.ceil((offset + days) / 7) * 7 }, (_, index) => {
+    const date = shiftDate(start, index);
+    return { date, inMonth: date.slice(0, 7) === first.slice(0, 7) };
+  });
 }
 
 function blocked(schedule: ScheduleCatalog, date: string, slot: string, duration: number): boolean {

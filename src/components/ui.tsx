@@ -106,12 +106,12 @@ export function TacticalMark({ compact = false }: { compact?: boolean }) {
   return (
     <div className={`tactical-mark${compact ? " tactical-mark--compact" : ""}`} aria-hidden="true">
       <Image
-        src="/logo.png"
+        src="/strefa29-crest.png"
         alt=""
         width={900}
         height={900}
         sizes={compact ? "(max-width: 768px) 45vw, 450px" : "(max-width: 768px) 35vw, 410px"}
-        priority
+        preload
       />
     </div>
   );

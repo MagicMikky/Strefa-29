@@ -1,0 +1,204 @@
+/* Tactical Battlefield: public presentation only. Staff keeps its workspace palette. */
+:root {
+  --paint: #f4c430;
+  --paint-deep: #ffd754;
+  --tactical-page: #111511;
+  --tactical-panel: #18201a;
+  --tactical-raised: #202b22;
+  --tactical-text: #f7f4ec;
+  --tactical-muted: #b8c0b6;
+  --tactical-border: #3a4439;
+  --content: 1320px;
+}
+
+body:not(:has(.panel-shell, .panel-login)) {
+  color-scheme: dark;
+  --paper: var(--tactical-page);
+  --cream: var(--tactical-panel);
+  --sand: var(--tactical-raised);
+  --muted: var(--tactical-muted);
+  --line: var(--tactical-border);
+  color: var(--tactical-text);
+  background: var(--tactical-page);
+
+  & :focus-visible { outline: 3px solid #ffe17a; outline-offset: 4px; }
+  & .section { padding-block: clamp(56px, 7vw, 100px); }
+  & .section-heading h2 { font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.08; }
+  & .eyebrow, & .text-link, & .contact-card__eyebrow,
+  & .package-card__eyebrow, & .offer-terrain-card__number,
+  & .contact-facts svg, & .pricing-addons__list span { color: var(--paint); }
+  & .section-heading p, & .legal-copy p, & .legal-copy li,
+  & .customer-form__hint { color: var(--tactical-muted); }
+  & .legal-copy a { color: var(--paint); }
+  & .feature-card, & .contact-card, & .offer-terrain-card,
+  & .offer-safety-card, & .offer-preparation-card, & .customer-account__card,
+  & .coverflow__empty, & .gallery-card, & .field-preview span {
+    background: var(--tactical-panel); border-color: var(--line); color: var(--tactical-text);
+  }
+  & .contact-facts strong, & .coverflow__filters button, & .coverflow__nav { color: var(--tactical-text); }
+  & .coverflow__filters button[aria-selected="true"] { background: var(--paint); color: var(--ink); border-color: var(--paint); }
+  & .info-notice { background: var(--tactical-raised); color: var(--tactical-text); border: 1px solid var(--line); }
+  & .info-notice p { color: var(--tactical-muted); }
+  & .button--secondary { background: var(--tactical-raised); border-color: #71806b; color: var(--tactical-text); }
+  & .button--primary, & .button--header { box-shadow: none; }
+  & .button--light { background: var(--paint); color: var(--ink); }
+  & .button--secondary:hover { border-color: var(--paint); }
+  & .package-card { background: var(--tactical-panel); border-color: var(--line); box-shadow: none; }
+  & .package-card:hover { border-color: #8d9c81; transform: translateY(-2px); }
+  & .package-card--featured { border-color: var(--paint); }
+  & .package-card__link { color: var(--paint); border-color: var(--line); }
+  & .package-card li { color: var(--tactical-muted); }
+  & .package-card li svg, & .audience-list > a > span { color: var(--paint); }
+  & .package-card__price { color: var(--tactical-text); }
+  & .customer-form input { background: var(--tactical-page); border-color: #71806b; color: var(--tactical-text); }
+  & .customer-account__staff { border-color: var(--line); }
+  & .home-faq-section, & .home-terrain-section { background: var(--tactical-page); }
+  & .home-packages-section, & .home-gallery-section { background: var(--tactical-panel); }
+  & .faq-item__number, & .terrain-list svg { color: var(--paint); }
+  & .faq-item__toggle { background: var(--tactical-raised); color: var(--paint); }
+  & .site-footer { background: #0b100c; border-top: 1px solid var(--line); }
+}
+
+.site-header { box-shadow: none; backdrop-filter: blur(16px); }
+.site-header__main { min-height: 80px; }
+.site-header .logo img { height: 68px; }
+.site-header__account { font-size: .8rem; border-color: #71806b; }
+.home-hero { min-height: 660px; background: var(--tactical-page); }
+.home-hero::before, .home-hero::after { content: none; }
+.home-hero__inner { position: relative; min-height: 660px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; padding-block: 80px; }
+.home-hero__copy { position: relative; z-index: 2; }
+.home-hero h1 { max-width: 15ch; font-size: clamp(3.6rem, 6.7vw, 6rem); line-height: .98; letter-spacing: -.015em; margin-bottom: 24px; }
+.home-hero h1 em { color: var(--paint); font-style: normal; }
+.home-hero__kicker { margin-bottom: 24px; }
+.home-hero__mark { width: 72px; height: 72px; object-fit: contain; }
+.home-hero__visual { position: absolute; inset: 0 calc((min(1320px, 100vw - 40px) - 100vw) / 2) 0 34%; opacity: .8; }
+.home-hero__frame { width: 100%; height: 100%; margin: 0; padding: 0; border: 0; box-shadow: none; background: transparent; }
+.home-hero__frame::before { inset: 0; z-index: 1; width: auto; height: auto; border: 0; background: linear-gradient(90deg, #111511, #11151170 35%, #11151115 70%), linear-gradient(0deg, #111511, transparent 30%); }
+.home-hero__frame img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: auto; filter: saturate(.65); }
+.home-hero__frame figcaption { position: absolute; z-index: 2; right: 32px; bottom: 24px; color: #d8dfd3; }
+.home-hero__disclaimer { color: #c0c8bb; font-size: .85rem; }
+.home-hero .button-row { gap: 12px; }
+.home-hero .button--ghost { border-color: #8b9586; background: #11151170; }
+.home-quick { border-block: 1px solid var(--tactical-border); background: var(--tactical-panel); }
+.home-quick__inner { display: grid; grid-template-columns: 1fr 2fr; align-items: center; gap: 32px; padding-block: 28px; }
+.home-quick h2 { font-size: 1.7rem; margin: 0 0 4px; }
+.home-quick p { color: var(--tactical-muted); margin: 0; font-size: .9rem; }
+.home-quick form { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 16px; }
+.home-quick label { display: grid; gap: 6px; font-size: .85rem; font-weight: 600; }
+.home-quick input { width: 100%; min-width: 0; height: 48px; border: 1px solid #71806b; border-radius: 7px; background: var(--tactical-page); color: var(--tactical-text); padding: 8px 12px; }
+.home-quick button { min-height: 48px; }
+.home-frames { grid-template-columns: 1.6fr 1fr 1fr; }
+.home-frames figure { min-height: 320px; border-radius: 8px; }
+.home-frames img { height: 360px; aspect-ratio: auto; object-fit: cover; }
+.booking-page .page-hero__inner { padding-block: 46px; }
+.booking-page .page-hero h1 { max-width: 22ch; font-size: clamp(2.6rem, 5vw, 4.5rem); line-height: 1.05; }
+.booking-page .page-hero__copy > p { font-size: 1rem; }
+.booking-page .section { padding-top: 32px !important; }
+.booking-steps { display: flex; flex-wrap: wrap; gap: 12px 28px; padding: 0; margin: 24px 0 0; list-style: none; font-size: .85rem; color: var(--tactical-muted); }
+.booking-steps b { color: var(--paint); margin-right: 8px; }
+
+/* Shared calendar: compact, independent date and availability states. */
+.availability { grid-template-columns: minmax(0, 1fr); max-width: 920px; gap: 20px; }
+.availability__grid, .availability__weekdays { gap: 6px; }
+.availability__weekdays { margin-bottom: -8px; }
+.availability__weekdays span { text-align: center; padding: 0; font-size: 1rem; }
+.availability__day { height: 64px; min-height: 64px; padding: 7px 10px; gap: 3px; border-radius: 8px; }
+.availability__day b { width: auto; height: auto; display: block; font-size: 1.3rem; }
+.availability__day small { font-size: .7rem; }
+.availability__day.is-outside { border-style: dashed; }
+.availability__day.is-outside b { color: #899583; }
+.availability__day.is-past { background: #e9eae5; color: #62685e; opacity: 1; }
+.availability__day.is-today { box-shadow: inset 0 0 0 1px #8d7327; }
+.availability__day.is-today b { color: inherit; background: transparent; text-decoration: underline; text-underline-offset: 4px; }
+.availability__day[aria-pressed="true"] { outline: 2px solid var(--paint); outline-offset: -2px; }
+.availability__confirmed-count { top: 7px; right: 6px; }
+.availability__confirmed-word { display: none; }
+
+body:not(:has(.panel-shell, .panel-login)) .availability {
+  background: var(--tactical-panel); border-color: var(--line); box-shadow: none;
+  & .availability__intro-mark { color: var(--paint); background: transparent; border-color: var(--line); }
+  & .availability__eyebrow { color: var(--paint); }
+  & .availability__notices { background: var(--tactical-raised); border-left-color: var(--paint); }
+  & .availability__filters, & .availability__views { background: var(--tactical-raised); }
+  & .availability__filters > label, & .availability__filters fieldset { color: var(--tactical-text); }
+  & .availability__mode-options label { color: var(--tactical-text); background: var(--tactical-page); border-color: #71806b; }
+  & .availability__mode-options label:has(input:checked) { background: #35321d; color: #ffe17a; border-color: var(--paint); }
+  & input, & select, & button:not(.availability__day), & a { background: var(--tactical-page); color: var(--tactical-text); border-color: #71806b; }
+  & input[type="radio"], & input[type="checkbox"] { accent-color: var(--paint); }
+  & .availability__views button[aria-pressed="true"], & .availability__slot > button, & .online-booking-form button[type="submit"] { background: var(--paint); color: var(--ink); border-color: var(--paint); }
+  & .availability__day { background: var(--tactical-raised); border-color: #465641; color: #bce8cc; }
+  & .availability__day.is-limited { background: #1e2b3a; border-color: #456080; color: #b9d6ff; }
+  & .availability__day.is-unavailable { background: #342121; border-color: #734447; color: #e99d9d; }
+  & .availability__day.is-undecided { background: #272b26; color: #b8c0b6; }
+  & .availability__day.is-past { background: #151a16; color: #8c9789; border-color: #30392e; opacity: 1; }
+  & .availability__day.is-outside { background: #111811; border-style: dashed; }
+  & .availability__day:hover:not(:disabled) { border-color: var(--paint); transform: none; filter: none; }
+  & .availability__day.is-today { border-color: var(--paint); }
+  & .availability__status-dot { background: currentColor; border: 0; }
+  & .availability__day.is-past .availability__status-dot { background: transparent; border: 1px solid currentColor; }
+  & .availability__confirmed-count { background: #41361c; color: #f2d28a; }
+  & .availability__sheet, & .availability__day-panel { background: var(--tactical-panel); color: var(--tactical-text); }
+  & .availability__slot { background: var(--tactical-raised); }
+  & .online-booking-form label input:not([type="checkbox"]) { background: var(--tactical-page); }
+  & .online-booking-form__error { color: #e99d9d; }
+  & .online-booking-form__success { background: #203a2a; color: #bce8cc; }
+  & .availability__legend .is-open { background: #73be93; }
+  & .availability__legend .is-limited { background: #9dc5fc; }
+  & .availability__legend .is-unavailable { background: #e99d9d; }
+  & .availability__legend .is-undecided { border-color: #b8c0b6; }
+}
+
+@media (max-width: 1080px) {
+  .home-quick__inner { grid-template-columns: 1fr; gap: 18px; }
+}
+@media (max-width: 760px) {
+  .home-hero, .home-hero__inner { min-height: 580px; }
+  .home-hero__inner { display: flex; align-items: center; padding-block: 48px; }
+  .home-hero__visual { left: 0; opacity: .45; }
+  .home-hero__frame::before { background: linear-gradient(90deg, #111511e6, #11151160), linear-gradient(0deg, #111511, transparent 40%); }
+  .home-hero h1 { font-size: clamp(3rem, 11vw, 4.6rem); }
+  .home-hero__frame figcaption { display: none; }
+  .home-hero__mark { width: 56px; height: 56px; }
+  .home-quick form { grid-template-columns: 1fr 1fr; }
+  .home-quick button { grid-column: 1 / -1; }
+  .home-frames { grid-template-columns: 1fr; }
+  .home-frames figure { min-height: 0; }
+  .home-frames img { height: 260px; }
+  .availability__day { height: 50px; min-height: 50px; align-items: center; justify-content: center; padding: 4px 2px; }
+  .availability__day b { font-size: 1.1rem; }
+  .availability__weekdays span { font-size: .85rem; }
+  .availability__grid, .availability__weekdays { gap: 3px; }
+  .availability__status-dot { width: 5px; height: 5px; }
+  .availability__confirmed-count { display: none; }
+  .booking-page .page-hero__inner { padding-block: 32px; }
+  .site-header .logo img { height: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .availability__day, .package-card, .button { transition: none; }
+}
+
+/* Reflow must also work when users enlarge text independently of the viewport. */
+.availability__views { flex-wrap: wrap; }
+.availability__intro > div, .availability__filters > *, .availability__mode-options { min-width: 0; }
+.availability__mode-options label { max-width: 100%; }
+.availability__mode-options span { overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .availability__filters { flex-direction: column; align-items: stretch; }
+  .availability__filters > * { flex: none; }
+  .availability__views button { padding-inline: 9px; }
+}
+
+body:not(:has(.panel-shell, .panel-login)) {
+  & .section-footnote a, & .quiet-note a, & .audiences-overview__nav a > span,
+  & .audience-profile__eyebrow, & .faq-checklist li > span { color: var(--paint); }
+  & .audience-profile__content li, & .faq-checklist li > p { color: var(--tactical-muted); }
+}
+.mobile-booking-bar { display: none; }
+@media (max-width: 760px) {
+  .mobile-booking-bar { display: block; position: fixed; bottom: 0; left: 0; right: 0; z-index: 90; padding: 10px 16px max(10px, env(safe-area-inset-bottom)); background: #111511f5; border-top: 1px solid var(--tactical-border); }
+  .mobile-booking-bar .button { display: flex; width: 100%; }
+  body:has([role="dialog"], .mobile-menu--open) .mobile-booking-bar { display: none; }
+  body:has(.mobile-booking-bar) .site-footer { padding-bottom: 90px; }
+}
+
+.home-hero__brand-name { white-space: nowrap; }

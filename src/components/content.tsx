@@ -8,7 +8,7 @@ export function PackageCard({ item }: { item: OfferPackage }) {
   return (
     <article className={`package-card${item.featured ? " package-card--featured" : ""}`}>
       {item.featured ? <span className="package-card__badge">Polecany punkt startu</span> : null}
-      <p className="package-card__eyebrow">{item.eyebrow}</p>
+      <p className="package-card__eyebrow">{item.eyebrow === "Najczęstszy wybór" ? "Więcej rozgrywki" : item.eyebrow}</p>
       <h3>{item.name}</h3>
       <p className="package-card__description">{item.description}</p>
       <ul>

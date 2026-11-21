@@ -6,10 +6,14 @@ import { Icon } from "@/components/icons";
 import { ButtonLink, Container, CtaBand, Eyebrow, SectionHeading, TacticalMark } from "@/components/ui";
 import { audiences, eventTypeForAudience } from "@/data/site";
 import type { GalleryPhoto } from "@/data/gallery";
+import { warsawDate } from "@/lib/availability/model";
 import { getPublicBusiness } from "@/lib/business/public";
 import { attractionsForDisplay, packagesForDisplay } from "@/lib/content/model";
 import { getPublishedSiteCopy } from "@/lib/content/public";
 import { getPublishedGallery } from "@/lib/gallery/public";
+
+// Date constraints and published group settings must be fresh for each visit.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -37,15 +41,16 @@ export default async function HomePage() {
         <Container className="home-hero__inner">
           <div className="home-hero__copy">
             <div className="home-hero__kicker">
-              <Image className="home-hero__mark" src="/logo.png" alt="" width={112} height={112} />
+              <Image className="home-hero__mark" src="/strefa29-crest.png" alt="" width={112} height={112} />
               <Eyebrow light>Paintball terenowy · Czaple</Eyebrow>
             </div>
-            <h1>Wejdź do <em>strefy.</em><br />Zagraj o każdy metr.</h1>
+            <h1>Więcej niż gra.<br /><em>Wejdź do <span className="home-hero__brand-name">Strefy 29.</span></em></h1>
             <p>
-              Okopy, bunkry, ambony i scenariusz z rakietą V2. Zbierz ekipę i sprawdź, jak działa współpraca pod presją.
+              Zbierz ekipę, zostaw codzienność za sobą. Paintball w Czaplach — około 20 minut od centrum Gdańska.
             </p>
             <div className="button-row">
               <ButtonLink href="/rezerwacja">Zarezerwuj termin</ButtonLink>
+              <ButtonLink href="/oferta" variant="ghost">Poznaj nasze pole</ButtonLink>
             </div>
             <p className="home-hero__disclaimer"><Icon name="shield" width={17} height={17} /> Rezerwacja zajmuje termin. Wizytę potwierdzi pracownik e-mailem.</p>
           </div>
@@ -57,8 +62,8 @@ export default async function HomePage() {
                   alt={hero.alt}
                   width={hero.width}
                   height={hero.height}
-                  sizes="(max-width: 760px) 92vw, 420px"
-                  priority
+                  sizes="(max-width: 760px) 100vw, 70vw"
+                  preload
                 />
                 <figcaption>{hero.label}</figcaption>
               </figure>
@@ -69,13 +74,24 @@ export default async function HomePage() {
         </Container>
       </section>
 
+      <section className="home-quick" aria-label="Szybki wybór terminu">
+        <Container className="home-quick__inner">
+          <div><h2>Twoja ekipa. Wasz termin.</h2><p>{business.settings.minPlayersPerBooking}–{business.settings.maxPlayersPerSlot} osób · domyślnie na wyłączność</p></div>
+          <form action="/rezerwacja" method="get">
+            <label>Data gry<input name="data" type="date" min={warsawDate()} required /></label>
+            <label>Liczba graczy<input name="gracze" type="number" min={business.settings.minPlayersPerBooking} max={business.settings.maxPlayersPerSlot} defaultValue={business.settings.minPlayersPerBooking} required /></label>
+            <button className="button button--primary" type="submit">Sprawdź dostępność <Icon name="arrow" width={18} height={18} /></button>
+          </form>
+        </Container>
+      </section>
+
       <section className="section section--sand home-gallery-section">
         <Container>
           <div className="heading-row">
             <SectionHeading
               eyebrow="Poznaj Strefę 29"
-              title="Zobacz teren, zanim zapytasz o termin."
-              body="Okopy, drewniana osłona i rakieta V2. W tych kadrach nie ma zawodników."
+              title="Tutaj zaczyna się rozgrywka."
+              body="Poznaj pole Strefy 29. Prawdziwe zdjęcia terenu, na którym spotkamy się podczas gry."
             />
             <Link className="text-link" href="/galeria">Zobacz całą galerię <Icon name="arrow" width={18} height={18} /></Link>
           </div>
