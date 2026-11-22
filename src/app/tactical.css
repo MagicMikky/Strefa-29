@@ -202,3 +202,8 @@ body:not(:has(.panel-shell, .panel-login)) {
 }
 
 .home-hero__brand-name { white-space: nowrap; }
+.language-switch { display:flex; flex-shrink:0; gap:2px; align-items:center; }
+.language-switch a { display:grid; place-items:center; min-width:32px; min-height:44px; border-radius:6px; color:var(--text, #f5f5ef); font-size:12px; font-weight:700; text-decoration:none; }
+.language-switch a[aria-current] { background:#dfff00; color:#171b15; }
+.language-switch a:focus-visible { outline:2px solid #dfff00; outline-offset:3px; }
+@media(max-width:480px) { .site-header__main { gap:8px; } .language-switch a { min-width:27px; } }

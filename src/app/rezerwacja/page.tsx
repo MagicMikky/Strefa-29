@@ -1,3 +1,4 @@
+import { getTranslator, localizedMetadata } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 
 import { AvailabilityCalendar } from "@/components/availability-calendar";
@@ -8,15 +9,18 @@ import { getPublicConfirmedSlots } from "@/lib/confirmed-slots/public";
 import { getPublicCapacityHolds } from "@/lib/holds/public";
 import { getPublishedSchedule } from "@/lib/schedule/public";
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMetadata({
   title: "Rezerwacja terminu",
   description: "Wybierz dzień i godzinę gry. Termin zostanie zajęty i będzie czekał na akceptację pracownika.",
   alternates: { canonical: "/rezerwacja" },
-};
+}, "/rezerwacja");
+}
 
 export const dynamic = "force-dynamic";
 
 export default async function AvailabilityPage({ searchParams }: { searchParams: Promise<{ data?: string; gracze?: string }> }) {
+  const { t } = await getTranslator();
   const query = await searchParams;
   const requestedDate = typeof query.data === "string" && /^\d{4}-\d{2}-\d{2}$/.test(query.data) ? query.data : "";
   const parsedDate = new Date(`${requestedDate}T12:00:00Z`);
@@ -26,12 +30,12 @@ export default async function AvailabilityPage({ searchParams }: { searchParams:
   return (
     <div className="booking-page">
       <PageHero
-        eyebrow="Rezerwacja"
-        title={<>Wybierz dzień. <em>Zarezerwuj grę.</em></>}
-        lead="Wybierz wolną godzinę i podaj dane kontaktowe. Termin od razu zajmie miejsce w kalendarzu, a pracownik potwierdzi wizytę e-mailem."
+        eyebrow={t("Rezerwacja")}
+        title={<>{t("Wybierz dzień. ")}<em>{t("Zarezerwuj grę.")}</em></>}
+        lead={t("Wybierz wolną godzinę i podaj dane kontaktowe. Termin od razu zajmie miejsce w kalendarzu, a pracownik potwierdzi wizytę e-mailem.")}
       >
-        <ol className="booking-steps" aria-label="Jak zarezerwować">
-          <li><b>01</b>Wybierz termin</li><li><b>02</b>Podaj dane grupy</li><li><b>03</b>Odbierz potwierdzenie</li>
+        <ol className="booking-steps" aria-label={t("Jak zarezerwować")}>
+          <li><b>01</b>{t("Wybierz termin")}</li><li><b>02</b>{t("Podaj dane grupy")}</li><li><b>03</b>{t("Odbierz potwierdzenie")}</li>
         </ol>
       </PageHero>
       <section className="section">

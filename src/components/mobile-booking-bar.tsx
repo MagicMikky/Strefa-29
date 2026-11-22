@@ -1,14 +1,19 @@
 "use client";
 
-import Link from "next/link";
+import { useTranslation } from "@/components/locale-provider";
+
+
+import { stripLocale } from "@/lib/i18n/shared";
+import Link from "@/components/localized-link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/icons";
 
 export function MobileBookingBar() {
+  const { t } = useTranslation();
   const pathname = usePathname();
   const [state, setState] = useState({ pathname: "", visible: false });
-  const eligible = ["/", "/oferta", "/cennik", "/galeria", "/dla-kogo", "/faq", "/kontakt", "/dojazd"].includes(pathname);
+  const eligible = ["/", "/oferta", "/cennik", "/galeria", "/dla-kogo", "/faq", "/kontakt", "/dojazd"].includes(stripLocale(pathname));
 
   useEffect(() => {
     if (!eligible) return;
@@ -22,5 +27,5 @@ export function MobileBookingBar() {
   }, [pathname, eligible]);
 
   if (!eligible || state.pathname !== pathname || !state.visible) return null;
-  return <aside className="mobile-booking-bar" aria-label="Szybka rezerwacja"><Link className="button button--primary" href="/rezerwacja">Zarezerwuj termin <Icon name="arrow" width={18} height={18} /></Link></aside>;
+  return <aside className="mobile-booking-bar" aria-label={t("Szybka rezerwacja")}><Link className="button button--primary" href="/rezerwacja">{t("Zarezerwuj termin")} <Icon name="arrow" width={18} height={18} /></Link></aside>;
 }

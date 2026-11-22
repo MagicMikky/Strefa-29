@@ -1,3 +1,7 @@
+import { headers } from "next/headers";
+import { getTranslator, localizedMetadata } from "@/lib/i18n/server";
+import { localizeHref } from "@/lib/i18n/shared";
+import { LocaleProvider } from "@/components/locale-provider";
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Source_Sans_3 } from "next/font/google";
 import type { ReactNode } from "react";
@@ -31,10 +35,11 @@ const siteUrl = getSiteUrl();
 
 export async function generateMetadata(): Promise<Metadata> {
   const copy = await getPublishedSiteCopy();
-  return {
+  const { t } = await getTranslator();
+  return localizedMetadata({
     metadataBase: new URL(siteUrl),
     title: {
-      default: copy.seo.home.title,
+      default: t(copy.seo.home.title),
       template: "%s | Paintball Strefa 29",
     },
     description: copy.seo.home.description,
@@ -56,7 +61,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description: copy.seo.home.description,
     },
     robots: searchRobots(),
-  };
+  }, (await headers()).get("x-strefa-pathname") ?? "/");
 }
 
 export const viewport: Viewport = {
@@ -68,12 +73,13 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   const business = await getPublicBusiness();
+  const { locale, t } = await getTranslator();
   const localBusiness = {
     "@context": "https://schema.org",
     "@type": "SportsActivityLocation",
     name: business.profile.tradeName,
-    description: business.profile.description,
-    url: siteUrl,
+    description: t(business.profile.description),
+    url: `${siteUrl}${localizeHref("/", locale)}`,
     ...(business.contact.phoneHref ? { telephone: business.contact.phoneDisplay } : {}),
     ...(business.contact.emailHref ? { email: business.contact.emailDisplay } : {}),
     address: {
@@ -87,9 +93,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   };
 
   return (
-    <html lang="pl" className={`${display.variable} ${sans.variable}`} data-scroll-behavior="smooth">
+    <html lang={locale} className={`${display.variable} ${sans.variable}`} data-scroll-behavior="smooth">
       <body>
-        <a className="skip-link" href="#main-content">Przejdź do treści</a>
+        <LocaleProvider locale={locale}>
+        <a className="skip-link" href="#main-content">{t("Przejdź do treści")}</a>
         <SiteHeader addressLabel={`${business.profile.street}, ${business.profile.city}`} />
         <main id="main-content">{children}</main>
         <SiteFooter business={business} />
@@ -99,6 +106,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness).replace(/</g, "\\u003c") }}
         />
+        </LocaleProvider>
       </body>
     </html>
   );

@@ -1,6 +1,10 @@
 "use client";
 
-import Link, { type LinkProps } from "next/link";
+import { useTranslation } from "@/components/locale-provider";
+
+
+import type { LinkProps } from "next/link";
+import Link from "@/components/localized-link";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { trackEvent, type AnalyticsEventName } from "@/lib/consent";
 
@@ -12,6 +16,7 @@ type TrackedLinkProps = LinkProps &
   };
 
 export function TrackedLink({ children, eventName, eventProperties, onClick, ...props }: TrackedLinkProps) {
+  const { t } = useTranslation();
   return (
     <Link
       {...props}
@@ -20,7 +25,7 @@ export function TrackedLink({ children, eventName, eventProperties, onClick, ...
         onClick?.(event);
       }}
     >
-      {children}
+      {typeof children === "string" ? t(children) : children}
     </Link>
   );
 }

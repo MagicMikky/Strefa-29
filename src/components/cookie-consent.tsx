@@ -1,7 +1,10 @@
 "use client";
 
+import { useTranslation } from "@/components/locale-provider";
+
+
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
+import Link from "@/components/localized-link";
 import { Icon } from "@/components/icons";
 import { CONSENT_STORAGE_KEY, saveConsent, type ConsentPreferences } from "@/lib/consent";
 
@@ -46,6 +49,7 @@ function focusableElements(dialog: HTMLElement): HTMLElement[] {
 }
 
 export function CookieConsent() {
+  const { t } = useTranslation();
   const snapshot = useSyncExternalStore(subscribe, getSnapshot, () => serverSnapshot);
   const preferences = useMemo(() => parseSnapshot(snapshot), [snapshot]);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -126,36 +130,33 @@ export function CookieConsent() {
         <section ref={dialogRef} className="consent-panel" role="dialog" aria-modal="true" aria-labelledby="consent-title">
           <div className="consent-panel__icon"><Icon name="shield" width={24} height={24} /></div>
           <div className="consent-panel__copy">
-            <p className="consent-panel__eyebrow">Twoja prywatność</p>
-            <h2 id="consent-title">Ty decydujesz o opcjonalnych cookies.</h2>
-            <p>
-              Niezbędne mechanizmy zapewniają działanie strony. Analityczne pomagają zrozumieć, które treści są przydatne — bez przesyłania danych z formularza.
-              {" "}<Link href="/cookies">Dowiedz się więcej</Link>.
+            <p className="consent-panel__eyebrow">{t("Twoja prywatność")}</p>
+            <h2 id="consent-title">{t("Ty decydujesz o opcjonalnych cookies.")}</h2>
+            <p>{t("Niezbędne mechanizmy zapewniają działanie strony. Analityczne pomagają zrozumieć, które treści są przydatne — bez przesyłania danych z formularza.")} {" "}<Link href="/cookies">{t("Dowiedz się więcej")}</Link>.
             </p>
             {settingsOpen ? (
               <div className="consent-options">
-                <label><input type="checkbox" checked disabled /> <span><strong>Niezbędne</strong><small>Zawsze aktywne</small></span></label>
-                <label><input type="checkbox" checked={analytics} onChange={(event) => setAnalytics(event.target.checked)} /> <span><strong>Analityczne</strong><small>Pomiar anonimowych zdarzeń</small></span></label>
+                <label><input type="checkbox" checked disabled /> <span><strong>{t("Niezbędne")}</strong><small>{t("Zawsze aktywne")}</small></span></label>
+                <label><input type="checkbox" checked={analytics} onChange={(event) => setAnalytics(event.target.checked)} /> <span><strong>{t("Analityczne")}</strong><small>{t("Pomiar anonimowych zdarzeń")}</small></span></label>
               </div>
             ) : null}
-            {storageError ? <p role="alert">{storageError}</p> : null}
+            {storageError ? <p role="alert">{t(storageError)}</p> : null}
           </div>
           <div className="consent-panel__actions">
             {settingsOpen ? (
-              <button className="button button--primary" type="button" onClick={() => commit(analytics)}>Zapisz wybór</button>
+              <button className="button button--primary" type="button" onClick={() => commit(analytics)}>{t("Zapisz wybór")}</button>
             ) : (
               <>
-                <button className="button button--primary" type="button" onClick={() => commit(true)}>Akceptuj analityczne</button>
-                <button className="button button--outline-dark" type="button" onClick={() => commit(false)}>Tylko niezbędne</button>
-                <button className="consent-panel__settings" type="button" onClick={() => setSettingsOpen(true)}>Ustawienia</button>
+                <button className="button button--primary" type="button" onClick={() => commit(true)}>{t("Akceptuj analityczne")}</button>
+                <button className="button button--outline-dark" type="button" onClick={() => commit(false)}>{t("Tylko niezbędne")}</button>
+                <button className="consent-panel__settings" type="button" onClick={() => setSettingsOpen(true)}>{t("Ustawienia")}</button>
               </>
             )}
           </div>
         </section>
       ) : (
         <button className="consent-reopen" type="button" onClick={() => { setAnalytics(preferences?.analytics ?? false); setSettingsOpen(true); }}>
-          <Icon name="shield" width={17} height={17} /> Ustawienia cookies
-        </button>
+          <Icon name="shield" width={17} height={17} />{t("Ustawienia cookies")} </button>
       )}
     </>
   );

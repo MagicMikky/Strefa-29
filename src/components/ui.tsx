@@ -1,5 +1,8 @@
+"use client";
+
+import { useTranslation } from "@/components/locale-provider";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/localized-link";
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icons";
 
@@ -8,7 +11,8 @@ export function Container({ children, className = "" }: { children: ReactNode; c
 }
 
 export function Eyebrow({ children, light = false }: { children: ReactNode; light?: boolean }) {
-  return <p className={`eyebrow${light ? " eyebrow--light" : ""}`}>{children}</p>;
+  const { t } = useTranslation();
+  return <p className={`eyebrow${light ? " eyebrow--light" : ""}`}>{typeof children === "string" ? t(children) : children}</p>;
 }
 
 export function SectionHeading({
@@ -24,11 +28,12 @@ export function SectionHeading({
   align?: "left" | "center";
   light?: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <div className={`section-heading section-heading--${align}${light ? " section-heading--light" : ""}`}>
-      <Eyebrow light={light}>{eyebrow}</Eyebrow>
-      <h2>{title}</h2>
-      {body ? <p>{body}</p> : null}
+      <Eyebrow light={light}>{t(eyebrow)}</Eyebrow>
+      <h2>{t(title)}</h2>
+      {body ? <p>{t(body)}</p> : null}
     </div>
   );
 }
@@ -46,9 +51,10 @@ export function ButtonLink({
   icon?: IconName | null;
   className?: string;
 }) {
+  const { t } = useTranslation();
   return (
     <Link className={`button button--${variant} ${className}`} href={href}>
-      <span>{children}</span>
+      <span>{typeof children === "string" ? t(children) : children}</span>
       {icon ? <Icon name={icon} width={19} height={19} /> : null}
     </Link>
   );
@@ -65,14 +71,15 @@ export function FeatureCard({
   children: ReactNode;
   index?: string;
 }) {
+  const { t } = useTranslation();
   return (
     <article className="feature-card">
       <div className="feature-card__top">
         <span className="icon-tile"><Icon name={icon} width={25} height={25} /></span>
         {index ? <span className="feature-card__index">{index}</span> : null}
       </div>
-      <h3>{title}</h3>
-      <p>{children}</p>
+      <h3>{t(title)}</h3>
+      <p>{typeof children === "string" ? t(children) : children}</p>
     </article>
   );
 }
@@ -88,14 +95,15 @@ export function PageHero({
   lead: string;
   children?: ReactNode;
 }) {
+  const { t } = useTranslation();
   return (
     <section className="page-hero">
       <Container className="page-hero__inner">
         <div className="page-hero__copy">
-          <Eyebrow light>{eyebrow}</Eyebrow>
-          <h1>{title}</h1>
-          <p>{lead}</p>
-          {children ? <div className="button-row">{children}</div> : null}
+          <Eyebrow light>{t(eyebrow)}</Eyebrow>
+          <h1>{typeof title === "string" ? t(title) : title}</h1>
+          <p>{t(lead)}</p>
+          {children ? <div className="button-row">{typeof children === "string" ? t(children) : children}</div> : null}
         </div>
       </Container>
     </section>
@@ -130,23 +138,24 @@ export function CtaBand({
   phoneHref?: string;
   phoneLabel?: string;
 }) {
+  const { t } = useTranslation();
   return (
     <section className="cta-band">
       <Container className="cta-band__inner">
         <div>
-          <Eyebrow light>{eyebrow}</Eyebrow>
-          <h2>{title}</h2>
-          <p>{body}</p>
+          <Eyebrow light>{t(eyebrow)}</Eyebrow>
+          <h2>{t(title)}</h2>
+          <p>{t(body)}</p>
         </div>
         <div className="button-row">
-          <ButtonLink href="/rezerwacja" variant="light">Zarezerwuj termin</ButtonLink>
+          <ButtonLink href="/rezerwacja" variant="light">{t("Zarezerwuj termin")}</ButtonLink>
           {phoneHref && phoneLabel ? (
             <a className="button button--ghost" href={phoneHref}>
-              <span>{phoneLabel}</span>
+              <span>{t(phoneLabel)}</span>
               <Icon name="phone" width={19} height={19} />
             </a>
           ) : (
-            <ButtonLink href="/kontakt" variant="ghost" icon="phone">Kontakt</ButtonLink>
+            <ButtonLink href="/kontakt" variant="ghost" icon="phone">{t("Kontakt")}</ButtonLink>
           )}
         </div>
       </Container>

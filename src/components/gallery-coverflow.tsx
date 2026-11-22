@@ -1,5 +1,8 @@
 "use client";
 
+import { useTranslation } from "@/components/locale-provider";
+
+
 import Image from "next/image";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import {
@@ -25,6 +28,7 @@ export function GalleryCoverflow({
   photos: readonly GalleryPhoto[];
   empty?: boolean;
 }) {
+  const { t } = useTranslation();
   const categories = categoriesWithPhotos(photos);
   const [category, setCategory] = useState<GalleryCategoryId | "pusta">(empty ? "pusta" : "wszystkie");
   const [index, setIndex] = useState(0);
@@ -124,11 +128,11 @@ export function GalleryCoverflow({
 
   return (
     <section className="coverflow" aria-labelledby="gallery-coverflow-title">
-      <h2 id="gallery-coverflow-title" className="sr-only">Rolka zdjęć pola</h2>
+      <h2 id="gallery-coverflow-title" className="sr-only">{t("Rolka zdjęć pola")}</h2>
       <div
         className="coverflow__filters"
         role="tablist"
-        aria-label="Kategorie zdjęć"
+        aria-label={t("Kategorie zdjęć")}
         onKeyDown={onCategoryKey}
       >
         {categories.map((item) => {
@@ -144,19 +148,19 @@ export function GalleryCoverflow({
               tabIndex={selected || (category === "pusta" && item.id === "wszystkie") ? 0 : -1}
               onClick={() => selectCategory(item.id)}
             >
-              {item.label}
+              {t(item.label)}
             </button>
           );
         })}
       </div>
       <p className="coverflow__filter-status">
         {category === "pusta"
-          ? "Wybrano kategorię bez zdjęć."
-          : `Aktywny filtr: ${activeCategory?.label ?? "Wszystkie"}.`}
+          ? t("Wybrano kategorię bez zdjęć.")
+          : `${t("Aktywny filtr:")} ${t(activeCategory?.label ?? "Wszystkie")}.`}
       </p>
 
       {visible.length === 0 || !active ? (
-        <p className="coverflow__empty" role="status">W tej kategorii nie ma jeszcze zdjęć.</p>
+        <p className="coverflow__empty" role="status">{t("W tej kategorii nie ma jeszcze zdjęć.")}</p>
       ) : (
         <div className="coverflow__panel" id="gallery-coverflow-panel" role="tabpanel" aria-labelledby={`gallery-tab-${category}`}>
           <div className="coverflow__stage">
@@ -165,8 +169,8 @@ export function GalleryCoverflow({
               data-testid="gallery-coverflow"
               tabIndex={0}
               role="group"
-              aria-roledescription="karuzela"
-              aria-label="Zdjęcia wybranej kategorii"
+              aria-roledescription={t("karuzela")}
+              aria-label={t("Zdjęcia wybranej kategorii")}
               ref={viewportRef}
               onKeyDown={(event) => {
                 if (event.key === "ArrowRight") {
@@ -213,7 +217,7 @@ export function GalleryCoverflow({
                     data-place={place}
                     data-side={offset < 0 ? "left" : offset > 0 ? "right" : "center"}
                     aria-current={offset === 0 ? "true" : undefined}
-                    aria-label={offset === 0 ? `Powiększ zdjęcie: ${photo.title}` : `Pokaż na środku: ${photo.title}`}
+                    aria-label={offset === 0 ? `${t("Powiększ zdjęcie:")} ${t(photo.title)}` : `${t("Pokaż na środku:")} ${t(photo.title)}`}
                     onClick={(event) => {
                       if (offset === 0) openLightbox(event.currentTarget);
                       else setIndex(photoIndex);
@@ -221,13 +225,11 @@ export function GalleryCoverflow({
                   >
                     <span className="coverflow__frame">
                       {failedPhoto ? (
-                        <span className="coverflow__missing" role="img" aria-label={photo.alt}>
-                          Nie udało się wczytać tego zdjęcia.
-                        </span>
+                        <span className="coverflow__missing" role="img" aria-label={t(photo.alt)}>{t("Nie udało się wczytać tego zdjęcia.")} </span>
                       ) : (
                         <Image
                           src={photo.src}
-                          alt={photo.alt}
+                          alt={t(photo.alt)}
                           width={photo.width}
                           height={photo.height}
                           sizes={offset === 0 ? "(max-width: 760px) 78vw, 440px" : "(max-width: 760px) 28vw, 240px"}
@@ -245,21 +247,21 @@ export function GalleryCoverflow({
             <button
               className="coverflow__nav"
               type="button"
-              aria-label="Poprzednie zdjęcie"
+              aria-label={t("Poprzednie zdjęcie")}
               disabled={activeIndex === 0}
               onClick={() => move(-1)}
             >
               ‹
             </button>
             <p aria-live="polite">
-              <strong>{active.title}</strong>
-              <span>{active.label}</span>
-              <span className="coverflow__count">{activeIndex + 1} z {visible.length}</span>
+              <strong>{t(active.title)}</strong>
+              <span>{t(active.label)}</span>
+              <span className="coverflow__count">{activeIndex + 1}{" "}{t("z")} {visible.length}</span>
             </p>
             <button
               className="coverflow__nav"
               type="button"
-              aria-label="Następne zdjęcie"
+              aria-label={t("Następne zdjęcie")}
               disabled={activeIndex === visible.length - 1}
               onClick={() => move(1)}
             >
@@ -288,22 +290,22 @@ export function GalleryCoverflow({
             move(deltaX < 0 ? 1 : -1);
           }}
         >
-          <button className="lightbox__close" type="button" ref={closeRef} onClick={closeLightbox}>Zamknij</button>
-          <button className="lightbox__nav lightbox__nav--prev" type="button" onClick={() => move(-1)} disabled={activeIndex === 0} aria-label="Poprzednie zdjęcie">‹</button>
+          <button className="lightbox__close" type="button" ref={closeRef} onClick={closeLightbox}>{t("Zamknij")}</button>
+          <button className="lightbox__nav lightbox__nav--prev" type="button" onClick={() => move(-1)} disabled={activeIndex === 0} aria-label={t("Poprzednie zdjęcie")}>‹</button>
           <figure>
             <Image
               src={lightboxPhoto.src}
-              alt={lightboxPhoto.alt}
+              alt={t(lightboxPhoto.alt)}
               width={lightboxPhoto.width}
               height={lightboxPhoto.height}
               sizes="92vw"
               priority
             />
             <figcaption id={titleId}>
-              {lightboxPhoto.title}. {lightboxPhoto.label}. {activeIndex + 1} z {visible.length}
+              {t(lightboxPhoto.title)}. {t(lightboxPhoto.label)}. {activeIndex + 1}{" "}{t("z")} {visible.length}
             </figcaption>
           </figure>
-          <button className="lightbox__nav lightbox__nav--next" type="button" onClick={() => move(1)} disabled={activeIndex === visible.length - 1} aria-label="Następne zdjęcie">›</button>
+          <button className="lightbox__nav lightbox__nav--next" type="button" onClick={() => move(1)} disabled={activeIndex === visible.length - 1} aria-label={t("Następne zdjęcie")}>›</button>
         </div>
       ) : null}
     </section>

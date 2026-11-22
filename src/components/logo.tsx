@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/localized-link";
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (

@@ -1,3 +1,4 @@
+import { getTranslator, localizedMetadata } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import { InfoNotice, MissionPanel, NumberedSteps } from "@/components/content";
 import {
@@ -13,7 +14,7 @@ import { getPublishedSiteCopy } from "@/lib/content/public";
 
 export async function generateMetadata(): Promise<Metadata> {
   const copy = await getPublishedSiteCopy();
-  return {
+  return localizedMetadata({
   title: copy.seo.oferta.title,
   description: copy.seo.oferta.description,
   keywords: [
@@ -38,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: copy.seo.oferta.title,
     description: copy.seo.oferta.description,
   },
-  };
+  }, "/oferta");
 }
 
 const v2Sequence = [
@@ -101,42 +102,38 @@ const preparationTips = [
 ] as const;
 
 export default async function OfferPage() {
+  const { t } = await getTranslator();
   const attractions = attractionsForDisplay(await getPublishedSiteCopy());
   return (
     <div className="offer-page">
       <PageHero
-        eyebrow="Oferta · teren · scenariusze"
+        eyebrow={t("Oferta · teren · scenariusze")}
         title={
-          <>
-            Pole, na którym <em>teren gra razem z Wami.</em>
+          <>{t(" Pole, na którym ")}<em>{t("teren gra razem z Wami.")}</em>
           </>
         }
-        lead="Ponad hektar naturalnej przestrzeni, system okopów, bunkry, ambony i misja z rakietą V2. Każdy element ma znaczenie dla ruchu, komunikacji i planu drużyny."
+        lead={t("Ponad hektar naturalnej przestrzeni, system okopów, bunkry, ambony i misja z rakietą V2. Każdy element ma znaczenie dla ruchu, komunikacji i planu drużyny.")}
       >
-        <ButtonLink href="/rezerwacja">Zarezerwuj termin</ButtonLink>
-        <ButtonLink href="/cennik" variant="ghost">
-          Zobacz warianty gry
-        </ButtonLink>
+        <ButtonLink href="/rezerwacja">{t("Zarezerwuj termin")}</ButtonLink>
+        <ButtonLink href="/cennik" variant="ghost">{t(" Zobacz warianty gry ")}</ButtonLink>
       </PageHero>
 
       <section className="section section--paper offer-terrain" aria-labelledby="offer-terrain-heading">
         <Container>
           <SectionHeading
-            eyebrow="Poznaj Strefę 29"
-            title="Więcej niż rząd przypadkowych przeszkód."
-            body="Pole łączy naturalne ukształtowanie terenu z przygotowanymi punktami obrony. Dzięki temu scenariusze wymagają ruchu, obserwacji i współpracy zamiast stania w jednym miejscu."
+            eyebrow={t("Poznaj Strefę 29")}
+            title={t("Więcej niż rząd przypadkowych przeszkód.")}
+            body={t("Pole łączy naturalne ukształtowanie terenu z przygotowanymi punktami obrony. Dzięki temu scenariusze wymagają ruchu, obserwacji i współpracy zamiast stania w jednym miejscu.")}
           />
-          <h2 id="offer-terrain-heading" className="visually-hidden">
-            Elementy pola
-          </h2>
+          <h2 id="offer-terrain-heading" className="visually-hidden">{t(" Elementy pola ")}</h2>
           <div className="offer-terrain__grid">
             {attractions.map((item, index) => (
-              <article className="offer-terrain-card" key={item.title}>
+              <article className="offer-terrain-card" key={t(item.title)}>
                 <span className="offer-terrain-card__number">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
+                <h3>{t(item.title)}</h3>
+                <p>{t(item.description)}</p>
               </article>
             ))}
           </div>
@@ -151,9 +148,9 @@ export default async function OfferPage() {
         <Container className="offer-mission__layout">
           <div className="offer-mission__copy">
             <SectionHeading
-              eyebrow="Scenariusz specjalny"
-              title="Rakieta V2. Dziesięć minut do finału."
-              body="Jedna drużyna uruchamia sekwencję i broni pozycji. Druga próbuje odzyskać punkt, zanim odliczanie dobiegnie końca. Role, zasady zwycięstwa i poziom trudności prowadzący dopasowuje do grupy."
+              eyebrow={t("Scenariusz specjalny")}
+              title={t("Rakieta V2. Dziesięć minut do finału.")}
+              body={t("Jedna drużyna uruchamia sekwencję i broni pozycji. Druga próbuje odzyskać punkt, zanim odliczanie dobiegnie końca. Role, zasady zwycięstwa i poziom trudności prowadzący dopasowuje do grupy.")}
               light
             />
             <div id="offer-mission-heading" className="offer-mission__sequence">
@@ -161,16 +158,13 @@ export default async function OfferPage() {
                 <article key={step.number}>
                   <span>{step.number}</span>
                   <div>
-                    <h3>{step.title}</h3>
-                    <p>{step.description}</p>
+                    <h3>{t(step.title)}</h3>
+                    <p>{t(step.description)}</p>
                   </div>
                 </article>
               ))}
             </div>
-            <InfoNotice title="Scenariusz prowadzi obsługa" tone="dark">
-              Elementy specjalne są uruchamiane wyłącznie zgodnie z instrukcją prowadzącego
-              i wtedy, gdy pozwalają na to warunki na polu.
-            </InfoNotice>
+            <InfoNotice title={t("Scenariusz prowadzi obsługa")} tone="dark">{t(" Elementy specjalne są uruchamiane wyłącznie zgodnie z instrukcją prowadzącego i wtedy, gdy pozwalają na to warunki na polu. ")}</InfoNotice>
           </div>
           <MissionPanel />
         </Container>
@@ -180,13 +174,11 @@ export default async function OfferPage() {
         <Container className="offer-visit__layout">
           <div>
             <SectionHeading
-              eyebrow="Przebieg wizyty"
-              title="Od odprawy do ostatniej misji."
-              body="Dokładna długość spotkania zależy od liczby graczy, wybranego wariantu i ustalonego programu. Obsługa potwierdzi plan przed wizytą."
+              eyebrow={t("Przebieg wizyty")}
+              title={t("Od odprawy do ostatniej misji.")}
+              body={t("Dokładna długość spotkania zależy od liczby graczy, wybranego wariantu i ustalonego programu. Obsługa potwierdzi plan przed wizytą.")}
             />
-            <ButtonLink href="/faq" variant="secondary">
-              Sprawdź najczęstsze pytania
-            </ButtonLink>
+            <ButtonLink href="/faq" variant="secondary">{t(" Sprawdź najczęstsze pytania ")}</ButtonLink>
           </div>
           <NumberedSteps items={visitSteps} />
         </Container>
@@ -195,38 +187,35 @@ export default async function OfferPage() {
       <section className="section section--paper offer-safety">
         <Container>
           <SectionHeading
-            eyebrow="Bezpieczeństwo"
-            title="Jasne zasady przed pierwszym strzałem."
-            body="Paintball jest dynamiczną grą terenową. Dlatego każda wizyta zaczyna się od odprawy, sprawdzenia wyposażenia i wskazania reguł obowiązujących na konkretnym terenie."
+            eyebrow={t("Bezpieczeństwo")}
+            title={t("Jasne zasady przed pierwszym strzałem.")}
+            body={t("Paintball jest dynamiczną grą terenową. Dlatego każda wizyta zaczyna się od odprawy, sprawdzenia wyposażenia i wskazania reguł obowiązujących na konkretnym terenie.")}
           />
           <div className="offer-safety__grid">
             {safetyRules.map((rule) => (
-              <article className="offer-safety-card" key={rule.title}>
-                <h3>{rule.title}</h3>
-                <p>{rule.body}</p>
+              <article className="offer-safety-card" key={t(rule.title)}>
+                <h3>{t(rule.title)}</h3>
+                <p>{t(rule.body)}</p>
               </article>
             ))}
           </div>
-          <InfoNotice title="Grupy z osobami niepełnoletnimi">
-            Minimalny wiek, wymaganą zgodę opiekuna i dobór wariantu gry trzeba potwierdzić
-            z obsługą przed uzgodnieniem wizyty.
-          </InfoNotice>
+          <InfoNotice title={t("Grupy z osobami niepełnoletnimi")}>{t(" Minimalny wiek, wymaganą zgodę opiekuna i dobór wariantu gry trzeba potwierdzić z obsługą przed uzgodnieniem wizyty. ")}</InfoNotice>
         </Container>
       </section>
 
       <section className="section section--cream offer-preparation">
         <Container>
           <SectionHeading
-            eyebrow="Jak się przygotować"
-            title="Kilka prostych rzeczy robi dużą różnicę."
-            body="Po potwierdzeniu wizyty organizator otrzyma dokładne informacje dla swojej grupy. Poniższe wskazówki pomagają przygotować się do rozmowy i gry."
+            eyebrow={t("Jak się przygotować")}
+            title={t("Kilka prostych rzeczy robi dużą różnicę.")}
+            body={t("Po potwierdzeniu wizyty organizator otrzyma dokładne informacje dla swojej grupy. Poniższe wskazówki pomagają przygotować się do rozmowy i gry.")}
             align="center"
           />
           <div className="offer-preparation__grid">
             {preparationTips.map((tip) => (
-              <article className="offer-preparation-card" key={tip.title}>
-                <h3>{tip.title}</h3>
-                <p>{tip.body}</p>
+              <article className="offer-preparation-card" key={t(tip.title)}>
+                <h3>{t(tip.title)}</h3>
+                <p>{t(tip.body)}</p>
               </article>
             ))}
           </div>
@@ -234,9 +223,9 @@ export default async function OfferPage() {
       </section>
 
       <CtaBand
-        eyebrow="Masz ekipę?"
-        title="Opisz grupę, a obsługa dopasuje przebieg spotkania."
-        body="Wybierz termin i liczbę uczestników w kalendarzu. Termin zostanie zajęty, a pracownik potwierdzi wizytę e-mailem."
+        eyebrow={t("Masz ekipę?")}
+        title={t("Opisz grupę, a obsługa dopasuje przebieg spotkania.")}
+        body={t("Wybierz termin i liczbę uczestników w kalendarzu. Termin zostanie zajęty, a pracownik potwierdzi wizytę e-mailem.")}
       />
     </div>
   );

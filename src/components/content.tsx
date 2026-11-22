@@ -1,3 +1,6 @@
+"use client";
+
+import { useTranslation } from "@/components/locale-provider";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
@@ -5,37 +8,38 @@ import { TrackedLink } from "@/components/tracked-link";
 import type { FaqItem, OfferPackage } from "@/data/site";
 
 export function PackageCard({ item }: { item: OfferPackage }) {
+  const { t } = useTranslation();
   return (
     <article className={`package-card${item.featured ? " package-card--featured" : ""}`}>
-      {item.featured ? <span className="package-card__badge">Polecany punkt startu</span> : null}
-      <p className="package-card__eyebrow">{item.eyebrow === "Najczęstszy wybór" ? "Więcej rozgrywki" : item.eyebrow}</p>
-      <h3>{item.name}</h3>
-      <p className="package-card__description">{item.description}</p>
+      {item.featured ? <span className="package-card__badge">{t("Polecany punkt startu")}</span> : null}
+      <p className="package-card__eyebrow">{t(item.eyebrow === "Najczęstszy wybór" ? "Więcej rozgrywki" : item.eyebrow)}</p>
+      <h3>{t(item.name)}</h3>
+      <p className="package-card__description">{t(item.description)}</p>
       <ul>
         {item.features.map((feature) => (
-          <li key={feature}><Icon name="check" width={17} height={17} /> {feature}</li>
+          <li key={t(feature)}><Icon name="check" width={17} height={17} /> {t(feature)}</li>
         ))}
       </ul>
-      <p className="package-card__price">{item.price}</p>
-      <TrackedLink className="package-card__link" eventName="package_inquiry_click" eventProperties={{ packageId: item.id }} href="/rezerwacja">
-        Sprawdź termin dla pakietu <Icon name="arrow" width={18} height={18} />
+      <p className="package-card__price">{t(item.price)}</p>
+      <TrackedLink className="package-card__link" eventName="package_inquiry_click" eventProperties={{ packageId: item.id }} href="/rezerwacja">{t("Sprawdź termin dla pakietu")} <Icon name="arrow" width={18} height={18} />
       </TrackedLink>
     </article>
   );
 }
 
 export function FaqList({ items, limit }: { items: FaqItem[]; limit?: number }) {
+  const { t } = useTranslation();
   const visible = typeof limit === "number" ? items.slice(0, limit) : items;
   return (
     <div className="faq-list">
       {visible.map((item, index) => (
-        <details key={item.question} className="faq-item">
+        <details key={t(item.question)} className="faq-item">
           <summary>
             <span className="faq-item__number">{String(index + 1).padStart(2, "0")}</span>
-            <span>{item.question}</span>
+            <span>{t(item.question)}</span>
             <span className="faq-item__toggle" aria-hidden="true">+</span>
           </summary>
-          <div><p>{item.answer}</p></div>
+          <div><p>{t(item.answer)}</p></div>
         </details>
       ))}
     </div>
@@ -43,10 +47,11 @@ export function FaqList({ items, limit }: { items: FaqItem[]; limit?: number }) 
 }
 
 export function InfoNotice({ title, children, tone = "sand" }: { title: string; children: ReactNode; tone?: "sand" | "green" | "dark" }) {
+  const { t } = useTranslation();
   return (
     <aside className={`info-notice info-notice--${tone}`}>
       <span className="info-notice__icon"><Icon name="shield" width={22} height={22} /></span>
-      <div><strong>{title}</strong><p>{children}</p></div>
+      <div><strong>{t(title)}</strong><p>{typeof children === "string" ? t(children) : children}</p></div>
     </aside>
   );
 }
@@ -56,12 +61,13 @@ export function NumberedSteps({
 }: {
   items: readonly { number: string; title: string; description: string }[];
 }) {
+  const { t } = useTranslation();
   return (
     <ol className="numbered-steps">
       {items.map((item) => (
         <li key={item.number}>
           <span>{item.number}</span>
-          <div><h3>{item.title}</h3><p>{item.description}</p></div>
+          <div><h3>{t(item.title)}</h3><p>{t(item.description)}</p></div>
         </li>
       ))}
     </ol>
@@ -69,26 +75,27 @@ export function NumberedSteps({
 }
 
 export function MissionPanel() {
+  const { t } = useTranslation();
   return (
-    <div className="mission-panel" aria-label="Schemat scenariusza rakiety V2">
+    <div className="mission-panel" aria-label={t("Schemat scenariusza rakiety V2")}>
       <div className="mission-panel__head">
-        <span>SCENARIUSZ // V2</span>
-        <span className="mission-panel__live"><i /> MISJA AKTYWNA</span>
+        <span>{t("SCENARIUSZ // V2")}</span>
+        <span className="mission-panel__live"><i />{t("MISJA AKTYWNA")}</span>
       </div>
       <div className="mission-panel__body">
         <div className="rocket" aria-hidden="true">
           <Image src="/rakieta.jpg" alt="" width={1024} height={1536} />
         </div>
         <div className="mission-panel__timer">
-          <small>CZAS DO FINAŁU</small>
+          <small>{t("CZAS DO FINAŁU")}</small>
           <strong>10:00</strong>
           <div><span /></div>
         </div>
       </div>
       <div className="mission-panel__foot">
-        <span>01 · UTRZYMAJ PRZYCISK</span>
-        <span>02 · BROŃ POZYCJI</span>
-        <span>03 · ZATRZYMAJ ATAK</span>
+        <span>{t("01 · UTRZYMAJ PRZYCISK")}</span>
+        <span>{t("02 · BROŃ POZYCJI")}</span>
+        <span>{t("03 · ZATRZYMAJ ATAK")}</span>
       </div>
     </div>
   );

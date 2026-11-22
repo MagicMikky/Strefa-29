@@ -1,5 +1,6 @@
+import { getTranslator, localizedMetadata } from "@/lib/i18n/server";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/localized-link";
 import { InfoNotice, NumberedSteps, PackageCard } from "@/components/content";
 import {
   ButtonLink,
@@ -16,7 +17,7 @@ import { getPublicBusiness } from "@/lib/business/public";
 
 export async function generateMetadata(): Promise<Metadata> {
   const copy = await getPublishedSiteCopy();
-  return {
+  return localizedMetadata({
   title: copy.seo.cennik.title,
   description: copy.seo.cennik.description,
   keywords: [
@@ -40,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: copy.seo.cennik.title,
     description: copy.seo.cennik.description,
   },
-  };
+  }, "/cennik");
 }
 
 const priceConfirmationSteps = [
@@ -65,6 +66,7 @@ const priceConfirmationSteps = [
 ] as const;
 
 export default async function PricingPage() {
+  const { t, locale } = await getTranslator();
   const [copy, business] = await Promise.all([getPublishedSiteCopy(), getPublicBusiness()]);
   const packages = packagesForDisplay(copy);
   const money = (value: string) => `${value.replace(/\.00$/, "").replace(".", ",")} zł`;
@@ -72,36 +74,32 @@ export default async function PricingPage() {
     <div className="pricing-page">
       <AnalyticsView event="pricing_view" />
       <PageHero
-        eyebrow="Pakiety · wyposażenie · dodatki"
+        eyebrow={t("Pakiety · wyposażenie · dodatki")}
         title={
-          <>
-            Jasny punkt startu. <em>Końcowa cena po potwierdzeniu.</em>
+          <>{t(" Jasny punkt startu. ")}<em>{t("Końcowa cena po potwierdzeniu.")}</em>
           </>
         }
-        lead="Warianty opisują charakter gry. Kwotę, wyposażenie i warunki dla grupy potwierdza obsługa. Nic na tej stronie nie jest wiążącą ofertą."
+        lead={t("Warianty opisują charakter gry. Kwotę, wyposażenie i warunki dla grupy potwierdza obsługa. Nic na tej stronie nie jest wiążącą ofertą.")}
       >
-        <ButtonLink href="/rezerwacja">Poproś o wycenę</ButtonLink>
-        <ButtonLink href="/oferta" variant="ghost">
-          Poznaj pole
-        </ButtonLink>
+        <ButtonLink href="/rezerwacja">{t("Poproś o wycenę")}</ButtonLink>
+        <ButtonLink href="/oferta" variant="ghost">{t(" Poznaj pole ")}</ButtonLink>
       </PageHero>
 
       <section className="section section--cream pricing-packages">
         <Container>
           <SectionHeading
-            eyebrow="Warianty gry"
-            title="Wybierz charakter gry."
-            body="Każdy wariant obejmuje organizację rozgrywki, ale jego ostateczna zawartość zależy od zatwierdzonego cennika i ustaleń dla konkretnej grupy."
+            eyebrow={t("Warianty gry")}
+            title={t("Wybierz charakter gry.")}
+            body={t("Każdy wariant obejmuje organizację rozgrywki, ale jego ostateczna zawartość zależy od zatwierdzonego cennika i ustaleń dla konkretnej grupy.")}
             align="center"
           />
-          <p className="pricing-note">Kwotę każdego wariantu potwierdza obsługa. Poniżej jest charakter gry, nie wiążący cennik.</p>
+          <p className="pricing-note">{t("Kwotę każdego wariantu potwierdza obsługa. Poniżej jest charakter gry, nie wiążący cennik.")}</p>
           <div className="package-grid">
             {packages.map((item) => (
               <PackageCard item={item} key={item.id} />
             ))}
           </div>
-          <p className="section-footnote">
-            Wybór pakietu nie ustala jeszcze ceny końcowej. <Link href="/rezerwacja">Sprawdź termin i zarezerwuj</Link>.
+          <p className="section-footnote">{t(" Wybór pakietu nie ustala jeszcze ceny końcowej. ")}<Link href="/rezerwacja">{t("Sprawdź termin i zarezerwuj")}</Link>.
           </p>
         </Container>
       </section>
@@ -110,19 +108,17 @@ export default async function PricingPage() {
         <Container className="pricing-addons__layout">
           <div>
             <SectionHeading
-              eyebrow="Dodatki"
-              title="Rozszerzenia ustalane przed wizytą."
-              body={`Ognisko: ${money(business.settings.campfirePrice)}. Grill: ${money(business.settings.grillPrice)}. Oba dodatki można wybrać razem. Ceny obejmują przygotowanie miejsca z drewnem lub węglem, bez produktów spożywczych.`}
+              eyebrow={t("Dodatki")}
+              title={t("Rozszerzenia ustalane przed wizytą.")}
+              body={locale === "en" ? `Campfire: ${money(business.settings.campfirePrice)}. Barbecue: ${money(business.settings.grillPrice)}. You can choose both. Prices include preparing the area with wood or charcoal; food is not included.` : `Ognisko: ${money(business.settings.campfirePrice)}. Grill: ${money(business.settings.grillPrice)}. Oba dodatki można wybrać razem. Ceny obejmują przygotowanie miejsca z drewnem lub węglem, bez produktów spożywczych.`}
             />
-            <ButtonLink href="/rezerwacja" variant="secondary">
-              Sprawdź terminy
-            </ButtonLink>
+            <ButtonLink href="/rezerwacja" variant="secondary">{t(" Sprawdź terminy ")}</ButtonLink>
           </div>
           <ul className="pricing-addons__list">
             {addOns.map((item, index) => (
-              <li key={item}>
+              <li key={t(item)}>
                 <span>{String(index + 1).padStart(2, "0")}</span>
-                <strong>{item}</strong>
+                <strong>{t(item)}</strong>
               </li>
             ))}
           </ul>
@@ -133,9 +129,9 @@ export default async function PricingPage() {
         <Container className="pricing-process__layout">
           <div>
             <SectionHeading
-              eyebrow="Od wariantu do potwierdzonej ceny"
-              title="Najpierw szczegóły, potem konkretna oferta."
-              body="Liczebność, wiek uczestników i charakter wydarzenia mogą wpływać na właściwy wariant. Obsługa sprawdza je przed przedstawieniem końcowych warunków."
+              eyebrow={t("Od wariantu do potwierdzonej ceny")}
+              title={t("Najpierw szczegóły, potem konkretna oferta.")}
+              body={t("Liczebność, wiek uczestników i charakter wydarzenia mogą wpływać na właściwy wariant. Obsługa sprawdza je przed przedstawieniem końcowych warunków.")}
             />
           </div>
           <NumberedSteps items={priceConfirmationSteps} />
@@ -145,22 +141,19 @@ export default async function PricingPage() {
       <section className="section section--dark pricing-payment">
         <Container className="pricing-payment__inner">
           <SectionHeading
-            eyebrow="Płatność"
-            title="Ta strona nie pobiera pieniędzy."
-            body={`Zadatek wynosi ${money(business.settings.depositAmount)} za grupę i jest odliczany od końcowego rachunku. Płatność gotówką, BLIK-iem lub przelewem; możliwa jest faktura. Strona nie pobiera pieniędzy — szczegóły uzgodnisz z obsługą.`}
+            eyebrow={t("Płatność")}
+            title={t("Ta strona nie pobiera pieniędzy.")}
+            body={locale === "en" ? `The deposit is ${money(business.settings.depositAmount)} per group and is deducted from the final bill. Pay by cash, BLIK or bank transfer; invoices are available. This website does not collect payments — arrange the details with our team.` : `Zadatek wynosi ${money(business.settings.depositAmount)} za grupę i jest odliczany od końcowego rachunku. Płatność gotówką, BLIK-iem lub przelewem; możliwa jest faktura. Strona nie pobiera pieniędzy — szczegóły uzgodnisz z obsługą.`}
             light
           />
-          <InfoNotice title="Nie przesyłaj danych karty" tone="dark">
-            Formularz i e-mail nie służą do przekazywania numerów kart, kodów płatniczych
-            ani innych poufnych danych finansowych.
-          </InfoNotice>
+          <InfoNotice title={t("Nie przesyłaj danych karty")} tone="dark">{t(" Formularz i e-mail nie służą do przekazywania numerów kart, kodów płatniczych ani innych poufnych danych finansowych. ")}</InfoNotice>
         </Container>
       </section>
 
       <CtaBand
-        eyebrow="Potrzebujesz konkretnej wyceny?"
-        title="Podaj liczbę osób i charakter wydarzenia."
-        body="Wybierz termin w kalendarzu. Rezerwacja zajmie pojemność slotu, a obsługa potwierdzi szczegóły i cenę. Strona nie przyjmuje płatności."
+        eyebrow={t("Potrzebujesz konkretnej wyceny?")}
+        title={t("Podaj liczbę osób i charakter wydarzenia.")}
+        body={t("Wybierz termin w kalendarzu. Rezerwacja zajmie pojemność slotu, a obsługa potwierdzi szczegóły i cenę. Strona nie przyjmuje płatności.")}
       />
     </div>
   );

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "@/components/locale-provider";
+
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 
 import type { BusinessSettingsInput } from "@/lib/business/model";
@@ -37,6 +39,7 @@ export function AvailabilityCalendar({
   allowPast?: boolean;
   showOperations?: boolean;
 }) {
+  const { locale, t } = useTranslation();
   const [cursor, setCursor] = useState((initialDate ?? today).slice(0, 7));
   const [view, setView] = useState<"month" | "week" | "day">("month");
   const [weekAnchor, setWeekAnchor] = useState(initialDate ?? today);
@@ -123,62 +126,62 @@ export function AvailabilityCalendar({
   }
 
   return (
-    <section className="availability" aria-label="Kalendarz dostępności">
+    <section className="availability" aria-label={t("Kalendarz dostępności")}>
       <div className="availability__intro">
         <div>
-          <span className="availability__eyebrow">Kalendarz terminów</span>
-          <h2>Znajdź dogodny termin</h2>
-          <p>Wybierz liczbę graczy i rodzaj gry, a następnie sprawdź godziny dla wybranego dnia.</p>
+          <span className="availability__eyebrow">{t("Kalendarz terminów")}</span>
+          <h2>{t("Znajdź dogodny termin")}</h2>
+          <p>{t("Wybierz liczbę graczy i rodzaj gry, a następnie sprawdź godziny dla wybranego dnia.")}</p>
         </div>
         <span className="availability__intro-mark" aria-hidden="true">29</span>
       </div>
-      <aside className="availability__notices" aria-label="Ważne informacje o dostępności">
-        <strong>Zanim wybierzesz dzień</strong>
+      <aside className="availability__notices" aria-label={t("Ważne informacje o dostępności")}>
+        <strong>{t("Zanim wybierzesz dzień")}</strong>
         <ul>
-          <li>{showOperations ? "Kalendarz uwzględnia rezerwacje oczekujące i potwierdzone." : "Wybierz godzinę i podaj kontakt. Termin zostanie zajęty od razu; wizytę potwierdzi pracownik e-mailem."}</li>
-          {!capacityKnown ? <li><span role="alert">Nie udało się odczytać zajętych terminów. Dostępność jest chwilowo nieznana.</span></li> : null}
-          {schedule.weekdays.length === 0 ? <li>Dni tygodnia nie zostały jeszcze opublikowane.</li> : null}
+          <li>{showOperations ? t("Kalendarz uwzględnia rezerwacje oczekujące i potwierdzone.") : t("Wybierz godzinę i podaj kontakt. Termin zostanie zajęty od razu; wizytę potwierdzi pracownik e-mailem.")}</li>
+          {!capacityKnown ? <li><span role="alert">{t("Nie udało się odczytać zajętych terminów. Dostępność jest chwilowo nieznana.")}</span></li> : null}
+          {schedule.weekdays.length === 0 ? <li>{t("Dni tygodnia nie zostały jeszcze opublikowane.")}</li> : null}
         </ul>
       </aside>
-      <div className="availability__filters" aria-label="Ustawienia grupy">
+      <div className="availability__filters" aria-label={t("Ustawienia grupy")}>
         <label>
-          <span>Liczba graczy w grupie</span>
+          <span>{t("Liczba graczy w grupie")}</span>
           <input min={settings.minPlayersPerBooking} max={settings.maxPlayersPerSlot} type="number" value={players} onChange={(event) => setPlayers(clampPlayers(event.target.value, settings.minPlayersPerBooking, settings.maxPlayersPerSlot))} />
         </label>
         <fieldset>
-          <legend>Rodzaj gry</legend>
+          <legend>{t("Rodzaj gry")}</legend>
           <div className="availability__mode-options">
-            <label><input checked={privateSlot} name="slot-mode" type="radio" onChange={() => setPrivateSlot(true)} /> <span>Na wyłączność</span></label>
-            <label><input checked={!privateSlot} name="slot-mode" type="radio" onChange={() => setPrivateSlot(false)} /> <span>Mogą dołączyć inni (bez dopłaty)</span></label>
+            <label><input checked={privateSlot} name="slot-mode" type="radio" onChange={() => setPrivateSlot(true)} /> <span>{t("Na wyłączność")}</span></label>
+            <label><input checked={!privateSlot} name="slot-mode" type="radio" onChange={() => setPrivateSlot(false)} /> <span>{t("Mogą dołączyć inni (bez dopłaty)")}</span></label>
           </div>
         </fieldset>
       </div>
       <div className="availability__toolbar">
-        <div className="availability__views" aria-label="Widok kalendarza">
-          <button type="button" aria-pressed={view === "month"} onClick={() => setView("month")}>Miesiąc</button>
-          <button type="button" aria-pressed={view === "week"} onClick={() => setView("week")}>Tydzień</button>
-          <button type="button" aria-pressed={view === "day"} onClick={() => setView("day")}>Dzień</button>
+        <div className="availability__views" aria-label={t("Widok kalendarza")}>
+          <button type="button" aria-pressed={view === "month"} onClick={() => setView("month")}>{t("Miesiąc")}</button>
+          <button type="button" aria-pressed={view === "week"} onClick={() => setView("week")}>{t("Tydzień")}</button>
+          <button type="button" aria-pressed={view === "day"} onClick={() => setView("day")}>{t("Dzień")}</button>
         </div>
         <div className="availability__nav">
-          <button type="button" aria-label="Poprzedni okres" onClick={() => moveCursor(-1)}>‹</button>
-          <strong aria-live="polite">{view === "month" ? monthName(year, month) : view === "week" ? `${weekDates(weekAnchor)[0]} – ${weekDates(weekAnchor)[6]}` : dayAnchor}</strong>
-          <button type="button" aria-label="Następny okres" onClick={() => moveCursor(1)}>›</button>
-          <button className="availability__today" type="button" onClick={() => { setCursor(today.slice(0, 7)); setWeekAnchor(today); setDayAnchor(today); }}>Dziś</button>
+          <button type="button" aria-label={t("Poprzedni okres")} onClick={() => moveCursor(-1)}>‹</button>
+          <strong aria-live="polite">{view === "month" ? monthName(year, month, locale) : view === "week" ? `${formatDate(weekDates(weekAnchor)[0], locale)} – ${formatDate(weekDates(weekAnchor)[6], locale)}` : formatDate(dayAnchor, locale)}</strong>
+          <button type="button" aria-label={t("Następny okres")} onClick={() => moveCursor(1)}>›</button>
+          <button className="availability__today" type="button" onClick={() => { setCursor(today.slice(0, 7)); setWeekAnchor(today); setDayAnchor(today); }}>{t("Dziś")}</button>
         </div>
       </div>
       <div className="availability__legend">
-        <span><i className="is-open" aria-hidden="true" /> Dostępny</span>
-        <span><i className="is-limited" aria-hidden="true" /> Częściowo zajęty</span>
-        <span><i className="is-unavailable" aria-hidden="true" /> Niedostępny</span>
-        <span><i className="is-undecided" aria-hidden="true" /> Nieustalony</span>
-        <span><i className="is-confirmed" aria-hidden="true" /> Zajęty slot</span>
+        <span><i className="is-open" aria-hidden="true" /> {t("Dostępny")}</span>
+        <span><i className="is-limited" aria-hidden="true" /> {t("Częściowo zajęty")}</span>
+        <span><i className="is-unavailable" aria-hidden="true" /> {t("Niedostępny")}</span>
+        <span><i className="is-undecided" aria-hidden="true" /> {t("Nieustalony")}</span>
+        <span><i className="is-confirmed" aria-hidden="true" /> {t("Zajęty slot")}</span>
       </div>
       {view === "month" ? (
         <>
           <div className="availability__weekdays" aria-hidden="true">
-            {["Pn", "Wt", "Śr", "Cz", "Pt", "Sb", "Nd"].map((day) => <span key={day}>{day}</span>)}
+            {(locale === "en" ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] : ["Pn", "Wt", "Śr", "Cz", "Pt", "Sb", "Nd"]).map((day) => <span key={day}>{day}</span>)}
           </div>
-          <div className="availability__grid" ref={gridRef} onKeyDown={navigateDates} role="group" aria-label="Dni miesiąca. Nawiguj strzałkami, Home, End oraz Page Up i Page Down.">
+          <div className="availability__grid" ref={gridRef} onKeyDown={navigateDates} role="group" aria-label={t("Dni miesiąca. Nawiguj strzałkami, Home, End oraz Page Up i Page Down.")}>
             {cells.map((cell) => (
               <DayButton key={cell.date} outside={!cell.inMonth} selected={highlighted === cell.date} allowPast={allowPast} capacityKnown={capacityKnown} currentTime={currentTime} date={cell.date} holds={uses} players={players} privateSlot={privateSlot} schedule={schedule} settings={settings} today={today} onSelect={selectDay} />
             ))}
@@ -194,18 +197,18 @@ export function AvailabilityCalendar({
       {selectedDay ? (
         <div className="availability__dialog" role="dialog" aria-modal="true" aria-labelledby="availability-dialog-title">
           <div className="availability__sheet" ref={sheetRef}>
-            <button className="availability__close" ref={closeRef} type="button" onClick={() => setSelected("")}>Zamknij <span aria-hidden="true">×</span></button>
-            <span className="availability__eyebrow">Dostępność godzin</span>
-            <h2 id="availability-dialog-title">{formatDate(selectedDay.date)}</h2>
-            <p className="availability__sheet-lead">{capacityKnown ? selectedDay.statusLabel : "Dostępność nieznana"}. {capacityKnown ? "Wybierz godzinę zgodną z wielkością i trybem grupy." : "Spróbuj ponownie później."}</p>
+            <button className="availability__close" ref={closeRef} type="button" onClick={() => setSelected("")}>{t("Zamknij")} <span aria-hidden="true">×</span></button>
+            <span className="availability__eyebrow">{t("Dostępność godzin")}</span>
+            <h2 id="availability-dialog-title">{formatDate(selectedDay.date, locale)}</h2>
+            <p className="availability__sheet-lead">{capacityKnown ? t(selectedDay.statusLabel) : t("Dostępność nieznana")}. {capacityKnown ? t("Wybierz godzinę zgodną z wielkością i trybem grupy.") : t("Spróbuj ponownie później.")}</p>
             <ul>
               {selectedDay.slots.map((slot) => (
                 <li className="availability__slot" key={slot.start}>
-                  <div><strong>{slot.start}–{slot.end}</strong><span className={slot.fitsRequest && capacityKnown ? "availability__slot-state is-open" : "availability__slot-state is-unavailable"}>{capacityKnown ? slot.statusLabel : "Nieznany"}</span></div>
-                  <span>{capacityKnown && slot.fitsRequest ? `Wolnych miejsc: ${slot.bookableSeats}` : slot.privateReservation ? "Termin zajęty" : "Brak dostępności dla wybranej grupy"}.{showOperations && slot.closed ? ` Powód: ${closureReason(schedule, selectedDay.date, slot.start) ?? "niepodany"}.` : ""}</span>
+                  <div><strong>{slot.start}–{slot.end}</strong><span className={slot.fitsRequest && capacityKnown ? "availability__slot-state is-open" : "availability__slot-state is-unavailable"}>{capacityKnown ? t(slot.statusLabel) : t("Nieznany")}</span></div>
+                  <span>{capacityKnown && slot.fitsRequest ? `${t("Wolnych miejsc:")} ${slot.bookableSeats.toLocaleString(locale === "en" ? "en-GB" : "pl-PL")}` : slot.privateReservation ? t("Termin zajęty") : t("Brak dostępności dla wybranej grupy")}.{showOperations && slot.closed ? ` Powód: ${closureReason(schedule, selectedDay.date, slot.start) ?? "niepodany"}.` : ""}</span>
                   {capacityKnown && selectedDay.date >= today && slot.fitsRequest && !showOperations ? (
-                    <button type="button" onClick={() => setBookingSlot(slot.start)}>Zarezerwuj ten slot</button>
-                  ) : slot.fitsRequest && showOperations ? null : <em>Niedostępny dla wybranej grupy</em>}
+                    <button type="button" onClick={() => setBookingSlot(slot.start)}>{t("Zarezerwuj ten slot")}</button>
+                  ) : slot.fitsRequest && showOperations ? null : <em>{t("Niedostępny dla wybranej grupy")}</em>}
                   {bookingSlot === slot.start && !showOperations ? <OnlineBookingForm date={selectedDay.date} slot={slot.start} players={players} privateSlot={privateSlot} onSuccess={() => setNewBookings((current) => [...current, { date: selectedDay.date, slot: slot.start, players, privateSlot }])} /> : null}
                 </li>
               ))}
@@ -217,7 +220,7 @@ export function AvailabilityCalendar({
           </div>
         </div>
       ) : null}
-      <p className="availability__footer">Rezerwacja klienta zajmuje termin w kalendarzu. Wizyta jest potwierdzona po akceptacji pracownika; płatność odbywa się poza stroną.</p>
+      <p className="availability__footer">{t("Rezerwacja klienta zajmuje termin w kalendarzu. Wizyta jest potwierdzona po akceptacji pracownika; płatność odbywa się poza stroną.")}</p>
     </section>
   );
 }
@@ -251,16 +254,17 @@ function DaySlots({
   onReserve: (date: string, slot: string) => void;
   onSelect: (date: string) => void;
 }) {
+  const { locale, t } = useTranslation();
   const day = evaluateDay(date, settings, schedule, usesOn(holds, date), { players, privateSlot }, today, currentTime);
   return (
     <article className="availability__day-panel">
-      <h2>{formatDate(date)} <small>{capacityKnown ? day.statusLabel : "Dostępność nieznana"}</small></h2>
+      <h2>{formatDate(date, locale)} <small>{capacityKnown ? t(day.statusLabel) : t("Dostępność nieznana")}</small></h2>
       <ul>
         {day.slots.map((slot) => (
           <li className="availability__slot" key={slot.start}>
-            <div><strong>{slot.start}–{slot.end}</strong><span className={capacityKnown && slot.fitsRequest ? "availability__slot-state is-open" : "availability__slot-state is-unavailable"}>{capacityKnown ? slot.statusLabel : "Nieznany"}</span></div>
-            <span>{capacityKnown && slot.fitsRequest ? `Wolnych miejsc dla drużyny: ${slot.bookableSeats}` : slot.confirmed || slot.privateReservation ? "Termin zajęty" : "Brak dostępności dla wybranej grupy"}.{showOperations && slot.closed ? ` Powód: ${closureReason(schedule, date, slot.start) ?? "niepodany"}.` : ""}</span>
-            {capacityKnown && date >= today && slot.fitsRequest && !showOperations ? <button type="button" onClick={() => onReserve(date, slot.start)}>Zarezerwuj ten slot</button> : slot.fitsRequest && showOperations ? null : <em>Niedostępny dla wybranej grupy</em>}
+            <div><strong>{slot.start}–{slot.end}</strong><span className={capacityKnown && slot.fitsRequest ? "availability__slot-state is-open" : "availability__slot-state is-unavailable"}>{capacityKnown ? t(slot.statusLabel) : t("Nieznany")}</span></div>
+            <span>{capacityKnown && slot.fitsRequest ? `${t("Wolnych miejsc dla drużyny:")} ${slot.bookableSeats.toLocaleString(locale === "en" ? "en-GB" : "pl-PL")}` : slot.confirmed || slot.privateReservation ? t("Termin zajęty") : t("Brak dostępności dla wybranej grupy")}.{showOperations && slot.closed ? ` Powód: ${closureReason(schedule, date, slot.start) ?? "niepodany"}.` : ""}</span>
+            {capacityKnown && date >= today && slot.fitsRequest && !showOperations ? <button type="button" onClick={() => onReserve(date, slot.start)}>{t("Zarezerwuj ten slot")}</button> : slot.fitsRequest && showOperations ? null : <em>{t("Niedostępny dla wybranej grupy")}</em>}
           </li>
         ))}
       </ul>
@@ -315,13 +319,14 @@ function LaterDates({
   today: string;
   onSelect: (date: string) => void;
 }) {
+  const { locale, t } = useTranslation();
   const dates = laterDatesInMonth(date, settings, schedule, holds, { players, privateSlot }, today);
-  if (dates.length === 0) return <p>W tym miesiącu nie ma późniejszego dnia dla tej grupy.</p>;
+  if (dates.length === 0) return <p>{t("W tym miesiącu nie ma późniejszego dnia dla tej grupy.")}</p>;
   return (
     <div>
-      <p>Inne dni w tym samym miesiącu</p>
+      <p>{t("Inne dni w tym samym miesiącu")}</p>
       <ul>
-        {dates.map((item) => <li key={item}><button type="button" onClick={() => onSelect(item)}>Zobacz {item}</button></li>)}
+        {dates.map((item) => <li key={item}><button type="button" onClick={() => onSelect(item)}>{t("Zobacz")} {formatDate(item, locale)}</button></li>)}
       </ul>
     </div>
   );
@@ -356,6 +361,7 @@ function DayButton({
   currentTime: string;
   onSelect: (date: string) => void;
 }) {
+  const { locale, t } = useTranslation();
   const day = evaluateDay(date, settings, schedule, usesOn(holds, date), { players, privateSlot }, today, currentTime);
   const tone = capacityKnown ? day.tone : "undecided";
   const dayNumber = String(Number(date.slice(-2)));
@@ -364,9 +370,9 @@ function DayButton({
     <button className={`${toneClass(tone)}${date === today ? " is-today" : ""}${outside ? " is-outside" : ""}${date < today ? " is-past" : ""}`} aria-pressed={selected} aria-current={date === today ? "date" : undefined} data-date={date} disabled={past} type="button" onClick={() => onSelect(date)}>
       <b>{dayNumber}</b>
       <span className="availability__status-dot" aria-hidden="true" />
-      <small>{date < today ? "Miniony" : capacityKnown ? shortLabel(tone) : "Nieznany"}</small>
-      {capacityKnown && day.confirmedSlots > 0 ? <span className="availability__confirmed-count" aria-hidden="true"><span>{day.confirmedSlots}</span><span className="availability__confirmed-word"> {day.confirmedSlots === 1 ? "zajęty" : "zajęte"}</span></span> : null}
-      <span className="sr-only">{formatDate(date)}{outside ? ", sąsiedni miesiąc" : ""}, {date < today ? "Termin miniony" : capacityKnown ? day.statusLabel : "Dostępność nieznana"}{capacityKnown && day.confirmedSlots > 0 ? `, ${day.confirmedSlots} zajętych slotów` : ""}</span>
+      <small>{date < today ? t("Miniony") : capacityKnown ? t(shortLabel(tone)) : t("Nieznany")}</small>
+      {capacityKnown && day.confirmedSlots > 0 ? <span className="availability__confirmed-count" aria-hidden="true"><span>{day.confirmedSlots}</span><span className="availability__confirmed-word"> {day.confirmedSlots === 1 ? t("zajęty") : t("zajęte")}</span></span> : null}
+      <span className="sr-only">{formatDate(date, locale)}{outside ? t(", sąsiedni miesiąc") : ""}, {date < today ? t("Termin miniony") : capacityKnown ? t(day.statusLabel) : t("Dostępność nieznana")}{capacityKnown && day.confirmedSlots > 0 ? `, ${day.confirmedSlots.toLocaleString(locale === "en" ? "en-GB" : "pl-PL")} ${t("zajętych slotów")}` : ""}</span>
     </button>
   );
 }
@@ -398,11 +404,12 @@ function shiftMonth(cursor: string, delta: number): string {
   return `${next.getUTCFullYear()}-${String(next.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
-function monthName(year: number, month: number): string {
-  return new Intl.DateTimeFormat("pl-PL", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, 1)));
+function monthName(year: number, month: number, locale: "pl" | "en"): string {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "pl-PL", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, 1)));
 }
 
-function formatDate(date: string): string {
+function formatDate(date: string, locale: "pl" | "en"): string {
+  if (locale === "pl") return date;
   const [year, month, day] = date.split("-").map(Number);
-  return new Intl.DateTimeFormat("pl-PL", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, day)));
+  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "pl-PL", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, day)));
 }
