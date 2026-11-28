@@ -1,3 +1,4 @@
+import { formatMessage } from "@/lib/i18n/shared";
 import { getTranslator, localizedMetadata } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import Link from "@/components/localized-link";
@@ -110,7 +111,7 @@ export default async function PricingPage() {
             <SectionHeading
               eyebrow={t("Dodatki")}
               title={t("Rozszerzenia ustalane przed wizytą.")}
-              body={locale === "en" ? `Campfire: ${money(business.settings.campfirePrice)}. Barbecue: ${money(business.settings.grillPrice)}. You can choose both. Prices include preparing the area with wood or charcoal; food is not included.` : `Ognisko: ${money(business.settings.campfirePrice)}. Grill: ${money(business.settings.grillPrice)}. Oba dodatki można wybrać razem. Ceny obejmują przygotowanie miejsca z drewnem lub węglem, bez produktów spożywczych.`}
+              body={locale !== "pl" ? formatMessage(locale, "Campfire: {campfire}. Barbecue: {grill}. You can choose both. Prices include preparing the area with wood or charcoal; food is not included.", { campfire: money(business.settings.campfirePrice), grill: money(business.settings.grillPrice) }) : `Ognisko: ${money(business.settings.campfirePrice)}. Grill: ${money(business.settings.grillPrice)}. Oba dodatki można wybrać razem. Ceny obejmują przygotowanie miejsca z drewnem lub węglem, bez produktów spożywczych.`}
             />
             <ButtonLink href="/rezerwacja" variant="secondary">{t(" Sprawdź terminy ")}</ButtonLink>
           </div>
@@ -143,7 +144,7 @@ export default async function PricingPage() {
           <SectionHeading
             eyebrow={t("Płatność")}
             title={t("Ta strona nie pobiera pieniędzy.")}
-            body={locale === "en" ? `The deposit is ${money(business.settings.depositAmount)} per group and is deducted from the final bill. Pay by cash, BLIK or bank transfer; invoices are available. This website does not collect payments — arrange the details with our team.` : `Zadatek wynosi ${money(business.settings.depositAmount)} za grupę i jest odliczany od końcowego rachunku. Płatność gotówką, BLIK-iem lub przelewem; możliwa jest faktura. Strona nie pobiera pieniędzy — szczegóły uzgodnisz z obsługą.`}
+            body={locale !== "pl" ? formatMessage(locale, "The deposit is {deposit} per group and is deducted from the final bill. Pay by cash, BLIK or bank transfer; invoices are available. This website does not collect payments — arrange the details with our team.", { deposit: money(business.settings.depositAmount) }) : `Zadatek wynosi ${money(business.settings.depositAmount)} za grupę i jest odliczany od końcowego rachunku. Płatność gotówką, BLIK-iem lub przelewem; możliwa jest faktura. Strona nie pobiera pieniędzy — szczegóły uzgodnisz z obsługą.`}
             light
           />
           <InfoNotice title={t("Nie przesyłaj danych karty")} tone="dark">{t(" Formularz i e-mail nie służą do przekazywania numerów kart, kodów płatniczych ani innych poufnych danych finansowych. ")}</InfoNotice>

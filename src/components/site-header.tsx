@@ -1,4 +1,5 @@
 "use client";
+import { LanguageSwitcher } from "@/components/language-switcher";
 
 import { useTranslation } from "@/components/locale-provider";
 
@@ -8,11 +9,11 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/icons";
 import { Logo } from "@/components/logo";
-import { localizeHref, stripLocale } from "@/lib/i18n/shared";
+import { stripLocale } from "@/lib/i18n/config";
 import { mainNavigation } from "@/data/site";
 
 export function SiteHeader({ addressLabel }: { addressLabel: string }) {
-  const { t, locale } = useTranslation();
+  const { t } = useTranslation();
   const pathname = usePathname();
   const [menuState, setMenuState] = useState({ open: false, pathname });
   const [nickname, setNickname] = useState<string | null>(null);
@@ -71,16 +72,7 @@ export function SiteHeader({ addressLabel }: { addressLabel: string }) {
         <Link className="button button--header" href="/rezerwacja">
           <span>{t("Zarezerwuj termin")}</span><Icon name="arrow" width={18} height={18} />
         </Link>
-        <nav className="language-switch" aria-label={t("Język strony")}>
-          {(["pl", "en"] as const).map((language) => (
-            <a key={language} href={localizeHref(stripLocale(pathname), language)}
-              hrefLang={language} lang={language} aria-label={language === "pl" ? "PL — Polski" : "EN — English"}
-              aria-current={locale === language ? "true" : undefined}
-              onClick={(event) => { event.currentTarget.href = localizeHref(stripLocale(pathname), language) + window.location.search + window.location.hash; }}>
-              {language.toUpperCase()}
-            </a>
-          ))}
-        </nav>
+        <LanguageSwitcher />
         <button
           className="menu-toggle"
           type="button"

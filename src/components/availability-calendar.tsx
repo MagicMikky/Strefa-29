@@ -1,4 +1,5 @@
 "use client";
+import { intlLocales, type Locale } from "@/lib/i18n/config";
 
 import { useTranslation } from "@/components/locale-provider";
 
@@ -179,7 +180,7 @@ export function AvailabilityCalendar({
       {view === "month" ? (
         <>
           <div className="availability__weekdays" aria-hidden="true">
-            {(locale === "en" ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] : ["Pn", "Wt", "Śr", "Cz", "Pt", "Sb", "Nd"]).map((day) => <span key={day}>{day}</span>)}
+            {(locale === "pl" ? ["Pn", "Wt", "Śr", "Cz", "Pt", "Sb", "Nd"] : Array.from({ length: 7 }, (_, index) => new Intl.DateTimeFormat(intlLocales[locale], { weekday: "short", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 0, 5 + index))))).map((day) => <span key={day}>{day}</span>)}
           </div>
           <div className="availability__grid" ref={gridRef} onKeyDown={navigateDates} role="group" aria-label={t("Dni miesiąca. Nawiguj strzałkami, Home, End oraz Page Up i Page Down.")}>
             {cells.map((cell) => (
@@ -205,7 +206,7 @@ export function AvailabilityCalendar({
               {selectedDay.slots.map((slot) => (
                 <li className="availability__slot" key={slot.start}>
                   <div><strong>{slot.start}–{slot.end}</strong><span className={slot.fitsRequest && capacityKnown ? "availability__slot-state is-open" : "availability__slot-state is-unavailable"}>{capacityKnown ? t(slot.statusLabel) : t("Nieznany")}</span></div>
-                  <span>{capacityKnown && slot.fitsRequest ? `${t("Wolnych miejsc:")} ${slot.bookableSeats.toLocaleString(locale === "en" ? "en-GB" : "pl-PL")}` : slot.privateReservation ? t("Termin zajęty") : t("Brak dostępności dla wybranej grupy")}.{showOperations && slot.closed ? ` Powód: ${closureReason(schedule, selectedDay.date, slot.start) ?? "niepodany"}.` : ""}</span>
+                  <span>{capacityKnown && slot.fitsRequest ? `${t("Wolnych miejsc:")} ${slot.bookableSeats.toLocaleString(intlLocales[locale])}` : slot.privateReservation ? t("Termin zajęty") : t("Brak dostępności dla wybranej grupy")}.{showOperations && slot.closed ? ` Powód: ${closureReason(schedule, selectedDay.date, slot.start) ?? "niepodany"}.` : ""}</span>
                   {capacityKnown && selectedDay.date >= today && slot.fitsRequest && !showOperations ? (
                     <button type="button" onClick={() => setBookingSlot(slot.start)}>{t("Zarezerwuj ten slot")}</button>
                   ) : slot.fitsRequest && showOperations ? null : <em>{t("Niedostępny dla wybranej grupy")}</em>}
@@ -263,7 +264,7 @@ function DaySlots({
         {day.slots.map((slot) => (
           <li className="availability__slot" key={slot.start}>
             <div><strong>{slot.start}–{slot.end}</strong><span className={capacityKnown && slot.fitsRequest ? "availability__slot-state is-open" : "availability__slot-state is-unavailable"}>{capacityKnown ? t(slot.statusLabel) : t("Nieznany")}</span></div>
-            <span>{capacityKnown && slot.fitsRequest ? `${t("Wolnych miejsc dla drużyny:")} ${slot.bookableSeats.toLocaleString(locale === "en" ? "en-GB" : "pl-PL")}` : slot.confirmed || slot.privateReservation ? t("Termin zajęty") : t("Brak dostępności dla wybranej grupy")}.{showOperations && slot.closed ? ` Powód: ${closureReason(schedule, date, slot.start) ?? "niepodany"}.` : ""}</span>
+            <span>{capacityKnown && slot.fitsRequest ? `${t("Wolnych miejsc dla drużyny:")} ${slot.bookableSeats.toLocaleString(intlLocales[locale])}` : slot.confirmed || slot.privateReservation ? t("Termin zajęty") : t("Brak dostępności dla wybranej grupy")}.{showOperations && slot.closed ? ` Powód: ${closureReason(schedule, date, slot.start) ?? "niepodany"}.` : ""}</span>
             {capacityKnown && date >= today && slot.fitsRequest && !showOperations ? <button type="button" onClick={() => onReserve(date, slot.start)}>{t("Zarezerwuj ten slot")}</button> : slot.fitsRequest && showOperations ? null : <em>{t("Niedostępny dla wybranej grupy")}</em>}
           </li>
         ))}
@@ -372,7 +373,7 @@ function DayButton({
       <span className="availability__status-dot" aria-hidden="true" />
       <small>{date < today ? t("Miniony") : capacityKnown ? t(shortLabel(tone)) : t("Nieznany")}</small>
       {capacityKnown && day.confirmedSlots > 0 ? <span className="availability__confirmed-count" aria-hidden="true"><span>{day.confirmedSlots}</span><span className="availability__confirmed-word"> {day.confirmedSlots === 1 ? t("zajęty") : t("zajęte")}</span></span> : null}
-      <span className="sr-only">{formatDate(date, locale)}{outside ? t(", sąsiedni miesiąc") : ""}, {date < today ? t("Termin miniony") : capacityKnown ? t(day.statusLabel) : t("Dostępność nieznana")}{capacityKnown && day.confirmedSlots > 0 ? `, ${day.confirmedSlots.toLocaleString(locale === "en" ? "en-GB" : "pl-PL")} ${t("zajętych slotów")}` : ""}</span>
+      <span className="sr-only">{formatDate(date, locale)}{outside ? t(", sąsiedni miesiąc") : ""}, {date < today ? t("Termin miniony") : capacityKnown ? t(day.statusLabel) : t("Dostępność nieznana")}{capacityKnown && day.confirmedSlots > 0 ? `, ${day.confirmedSlots.toLocaleString(intlLocales[locale])} ${t("zajętych slotów")}` : ""}</span>
     </button>
   );
 }
@@ -404,12 +405,12 @@ function shiftMonth(cursor: string, delta: number): string {
   return `${next.getUTCFullYear()}-${String(next.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
-function monthName(year: number, month: number, locale: "pl" | "en"): string {
-  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "pl-PL", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, 1)));
+function monthName(year: number, month: number, locale: Locale): string {
+  return new Intl.DateTimeFormat(intlLocales[locale], { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, 1)));
 }
 
-function formatDate(date: string, locale: "pl" | "en"): string {
+function formatDate(date: string, locale: Locale): string {
   if (locale === "pl") return date;
   const [year, month, day] = date.split("-").map(Number);
-  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "pl-PL", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, day)));
+  return new Intl.DateTimeFormat(intlLocales[locale], { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, day)));
 }

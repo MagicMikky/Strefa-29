@@ -3,7 +3,7 @@
 import { useTranslation } from "@/components/locale-provider";
 
 
-import { localizeHref } from "@/lib/i18n/shared";
+import { localizeHref } from "@/lib/i18n/config";
 import Link from "@/components/localized-link";
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 

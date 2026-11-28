@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { getTranslator, localizedMetadata } from "@/lib/i18n/server";
-import { localizeHref } from "@/lib/i18n/shared";
+import { localizeHref, dictionaries } from "@/lib/i18n/shared";
 import { LocaleProvider } from "@/components/locale-provider";
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Source_Sans_3 } from "next/font/google";
@@ -95,7 +95,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang={locale} className={`${display.variable} ${sans.variable}`} data-scroll-behavior="smooth">
       <body>
-        <LocaleProvider locale={locale}>
+        <LocaleProvider locale={locale} dictionary={locale === "pl" ? {} : dictionaries[locale]}>
         <a className="skip-link" href="#main-content">{t("Przejdź do treści")}</a>
         <SiteHeader addressLabel={`${business.profile.street}, ${business.profile.city}`} />
         <main id="main-content">{children}</main>

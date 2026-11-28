@@ -3,7 +3,7 @@
 import { useTranslation } from "@/components/locale-provider";
 
 
-import { stripLocale } from "@/lib/i18n/shared";
+import { stripLocale } from "@/lib/i18n/config";
 import Link from "@/components/localized-link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";

@@ -5,10 +5,12 @@ test("English pages and language switch retain booking parameters", async ({ pag
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await page.getByRole("button", {name:"Essential only",exact:true}).click();
   await expect(page.getByLabel("Number of players in your group")).toHaveValue("12");
-  await page.getByRole("link",{name:"PL — Polski",exact:true}).click();
+  await page.locator(".language-switch summary").click();
+  await page.getByRole("link",{name:"PL Polski",exact:true}).click();
   await expect(page).toHaveURL(/\/rezerwacja\?gracze=12#calendar$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "pl");
-  await page.getByRole("link",{name:"EN — English",exact:true}).click();
+  await page.locator(".language-switch summary").click();
+  await page.getByRole("link",{name:"EN English",exact:true}).click();
   await expect(page).toHaveURL(/\/en\/rezerwacja\?gracze=12#calendar$/);
   await expect(page.getByLabel("Number of players in your group")).toHaveValue("12");
 });
@@ -25,7 +27,7 @@ test("English header fits narrow screens",async({page})=>{
   for(const width of [320,375,768,1280,1440]){
     await page.setViewportSize({width,height:900});
     await page.goto("/en");
-    await expect(page.getByRole("link",{name:"EN — English",exact:true})).toBeVisible();
+    await expect(page.locator(".language-switch summary")).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
 });

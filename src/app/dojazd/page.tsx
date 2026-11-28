@@ -1,3 +1,4 @@
+import { formatMessage } from "@/lib/i18n/shared";
 import { getTranslator, localizedMetadata } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import { Icon } from "@/components/icons";
@@ -26,7 +27,7 @@ export default async function DirectionsPage() {
       <PageHero
         eyebrow={t("Dojazd")}
         title={<>{t("Najpierw cel. ")}<em>{t("Potem trasa.")}</em></>}
-        lead={locale === "en" ? `The field is at ${address}, around 20 minutes from central Gdańsk. ${t(business.contact.directions)}` : `Adres poligonu to ${address}, około 20 minut od centrum Gdańska. ${business.contact.directions}`}
+        lead={locale !== "pl" ? formatMessage(locale, "The field is at {address}, around 20 minutes from central Gdańsk. {directions}", { address, directions: t(business.contact.directions) }) : `Adres poligonu to ${address}, około 20 minut od centrum Gdańska. ${business.contact.directions}`}
       >
         <ButtonLink href="/rezerwacja">{t("Zarezerwuj termin")}</ButtonLink>
         <ButtonLink href="/kontakt" variant="ghost">{t("Kontakt")}</ButtonLink>

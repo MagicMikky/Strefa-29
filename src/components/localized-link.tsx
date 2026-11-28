@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
 import { useTranslation } from "./locale-provider";
-import { localizeHref } from "@/lib/i18n/shared";
+import { localizeHref } from "@/lib/i18n/config";
 
 export default function LocalizedLink({ href, ...props }: ComponentProps<typeof Link>) {
   const { locale } = useTranslation();

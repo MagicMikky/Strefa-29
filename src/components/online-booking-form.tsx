@@ -3,15 +3,18 @@
 import { useTranslation } from "@/components/locale-provider";
 
 import { useRef, useState, type FormEvent } from "react";
-import { localizeHref } from "@/lib/i18n/shared";
+import { localizeHref, intlLocales } from "@/lib/i18n/config";
 import { useRouter } from "next/navigation";
 
 type Feedback = { kind: "error" | "success"; message: string } | null;
 
 export function OnlineBookingForm({ date, slot, players, privateSlot, onSuccess }: { date: string; slot: string; players: number; privateSlot: boolean; onSuccess: () => void }) {
-  const { locale, t } = useTranslation();
-  const displayDate = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "pl-PL", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
-  const translateMessage = (message: string) => locale === "en" && /^Grupa musi liczyć (\d+)–(\d+) osób\.$/.test(message) ? message.replace(/^Grupa musi liczyć (\d+)–(\d+) osób\.$/, "Your group must have $1–$2 people.") : t(message);
+  const { locale, t, format } = useTranslation();
+  const displayDate = new Intl.DateTimeFormat(intlLocales[locale], { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
+  const translateMessage = (message: string) => {
+    const group = /^Grupa musi liczyć (\d+)–(\d+) osób\.$/.exec(message);
+    return locale !== "pl" && group ? format("Your group must have {min}–{max} people.", { min: group[1], max: group[2] }) : t(message);
+  };
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
@@ -57,7 +60,7 @@ export function OnlineBookingForm({ date, slot, players, privateSlot, onSuccess 
     <form className="online-booking-form" onSubmit={submit} onChange={() => { requestKey.current = null; }}>
       <div>
         <strong>{t("Rezerwacja:")} {displayDate}, {t("godz.")} {slot}</strong>
-        <p>{players.toLocaleString(locale === "en" ? "en-GB" : "pl-PL")} {t("osób")} · {privateSlot ? t("na wyłączność") : t("gra wspólna")}. {t("Termin zostanie zajęty od razu i będzie czekał na akceptację pracownika.")}</p>
+        <p>{players.toLocaleString(intlLocales[locale])} {t("osób")} · {privateSlot ? t("na wyłączność") : t("gra wspólna")}. {t("Termin zostanie zajęty od razu i będzie czekał na akceptację pracownika.")}</p>
       </div>
       <label>{t("Imię lub nazwa kontaktu")}<input name="name" autoComplete="name" minLength={2} maxLength={100} required disabled={busy || feedback?.kind === "success"} />{errors.name ? <small role="alert">{translateMessage(errors.name)}</small> : null}</label>
       <label>{t("Telefon")}<input name="phone" type="tel" autoComplete="tel" maxLength={30} required disabled={busy || feedback?.kind === "success"} />{errors.phone ? <small role="alert">{translateMessage(errors.phone)}</small> : null}</label>

@@ -1,19 +1,24 @@
-# Wersje językowe PL / EN
+# Wersje językowe strony
 
-Polska wersja zachowuje dotychczasowe adresy. Angielska działa pod `/en` z tymi samymi nazwami podstron, np. `/en/rezerwacja`. Przełącznik PL / EN zachowuje podstronę, parametry terminu i fragment adresu.
+Dostępne języki: polski (bez prefiksu), angielski (`/en`), niemiecki (`/de`), francuski (`/fr`), włoski (`/it`) i norweski Bokmål (`/nb`). Niemiecki stosuje szwajcarską pisownię z `ss`; formatowanie dat dla DE/FR/IT używa regionu Szwajcarii. Przełącznik rozwija pełne nazwy języków i zachowuje podstronę, parametry rezerwacji oraz fragment adresu, także przy otwieraniu linku w nowej karcie.
 
-Tłumaczenia obejmują publiczne podstrony, nawigację, konto klienta, kalendarz, formularz rezerwacji, zgody, błędy i informacje po wysłaniu. Daty angielskie mają format brytyjski; reguły rezerwacji nadal używają strefy Europe/Warsaw. Obie wersje korzystają z tej samej bazy i limitów dostępności.
+Zakres: publiczne podstrony, nawigacja, konto klienta, kalendarz, formularz rezerwacji, zgody, błędy i informacje po wysłaniu. Każda wersja używa tej samej bazy i reguł dostępności. Strefa czasu rezerwacji to nadal Europe/Warsaw, kwoty pozostają w PLN.
 
-Panel pracowników i powiadomienia e-mail pozostają po polsku. Pliki regulaminu i oświadczenia pozostają oryginałami polskimi, co zaznaczono przy angielskich linkach. Nie opublikowano roboczej polityki prywatności.
+Panel pracowników i powiadomienia e-mail pozostają po polsku. Pliki regulaminu i oświadczenia pozostają oryginałami polskimi, co zaznaczono przy przetłumaczonych linkach. Nie opublikowano roboczej polityki prywatności.
 
-Słowniki w `src/lib/i18n` zawierają tłumaczenia obecnych tekstów i wartości domyślnych CMS. Nowy tekst wpisany przez właściciela w CMS wymaga dodania angielskiego odpowiednika; nie jest automatycznie wysyłany do zewnętrznego tłumacza. Nieznane teksty zachowują oryginał. Dane kontaktowe, kwoty i zasady pochodzą nadal ze wspólnych ustawień.
+Słowniki w `src/lib/i18n` obejmują obecne teksty oraz wartości domyślne CMS. Nowy tekst wpisany przez właściciela w CMS wymaga dodania odpowiedników językowych; nie jest automatycznie wysyłany do zewnętrznego tłumacza. Nieznane teksty zachowują oryginał. Dane kontaktowe, kwoty i zasady pochodzą ze wspólnych ustawień.
 
-Angielskie pliki tras jedynie eksportują te same komponenty co wersja polska, dzięki czemu nie powstają dwie implementacje kalendarza. Język jest ustalany z adresu przez proxy, a nie z nagłówka podanego przez klienta. Konto zachowuje `noindex` i `no-store`; panel i API nie mają angielskich kopii.
+Każda trasa językowa eksportuje wspólny komponent strony. Język ustalany jest z adresu, nie z nagłówka przesłanego przez klienta. Konto zachowuje `noindex` i `no-store`; panel i API nie mają kopii językowych. Metadane i mapa strony uwzględniają wszystkie sześć wersji. Przeglądarka otrzymuje wyłącznie słownik wybranego języka.
 
-## Sprawdzenie wdrożenia — 2026-11-22
+## Poprzednie sprawdzenie PL/EN — 2026-11-22
 
-- `npm run lint` i `npm run typecheck`: zaliczone.
-- `npm test`: 133 zaliczone, 8 pominiętych.
-- `npm run build`: zaliczony.
-- Pełny `npm run test:e2e -- --workers=2`: 166 zaliczonych (desktop i mobile).
-- Sprawdzono przełączanie języka z parametrami rezerwacji, etykiety i błędy angielskiego formularza, wymagane zgody oraz szerokości 320, 375, 768, 1280 i 1440 px.
+Lint, kontrola typów i build zaliczone; 133 testy kodu zaliczone, 8 pominiętych; 166 testów przeglądarkowych zaliczonych.
+
+## Sprawdzenie czterech dodatkowych języków — 2026-11-25
+
+- Niemiecki, francuski, włoski i norweski Bokmål: po 647 wpisów, bez brakujących kluczy względem obecnej wersji angielskiej.
+- Lint, kontrola typów i build: zaliczone.
+- Testy kodu: 140 zaliczonych, 8 pominiętych.
+- Testy językowe desktop/mobile: 16 zaliczonych.
+- Pełny przebieg przeglądarkowy: wszystkie 174 przypadki mają wynik OK w logu; proces Windows nie zapisał końcowego podsumowania przed przerwaniem sesji.
+- Ręczna kontrola przeglądarkowa podstron oraz wyglądu na telefonie i komputerze: wykonana.

@@ -1,10 +1,11 @@
 import "server-only";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
-import { localizeHref, translator, type Locale } from "./shared";
+import { localizeHref, translator, type Locale, isLocale, languageAlternates, intlLocales } from "./shared";
 
 export async function getLocale(): Promise<Locale> {
-  return (await headers()).get("x-strefa-locale") === "en" ? "en" : "pl";
+  const locale = (await headers()).get("x-strefa-locale");
+  return isLocale(locale) ? locale : "pl";
 }
 
 export async function getTranslator() {
@@ -18,8 +19,8 @@ export async function localizedMetadata(metadata: Metadata, path: string): Promi
   const description = metadata.description ? t(metadata.description) : metadata.description;
   return {
     ...metadata, ...(title !== undefined ? { title } : {}), ...(description !== undefined ? { description } : {}),
-    alternates: { ...metadata.alternates, canonical: localizeHref(path, locale), languages: { pl: localizeHref(path, "pl"), en: localizeHref(path, "en"), "x-default": localizeHref(path, "pl") } },
-    ...(metadata.openGraph ? { openGraph: { ...metadata.openGraph, title: typeof metadata.openGraph.title === "string" ? t(metadata.openGraph.title) : metadata.openGraph.title, description: metadata.openGraph.description ? t(metadata.openGraph.description) : undefined, locale: locale === "en" ? "en_GB" : "pl_PL", url: localizeHref(path, locale) } } : {}),
+    alternates: { ...metadata.alternates, canonical: localizeHref(path, locale), languages: { ...languageAlternates(path), "x-default": localizeHref(path, "pl") } },
+    ...(metadata.openGraph ? { openGraph: { ...metadata.openGraph, title: typeof metadata.openGraph.title === "string" ? t(metadata.openGraph.title) : metadata.openGraph.title, description: metadata.openGraph.description ? t(metadata.openGraph.description) : undefined, locale: intlLocales[locale].replace("-", "_"), url: localizeHref(path, locale) } } : {}),
     ...(metadata.twitter ? { twitter: { ...metadata.twitter, title: typeof metadata.twitter.title === "string" ? t(metadata.twitter.title) : metadata.twitter.title, description: metadata.twitter.description ? t(metadata.twitter.description) : undefined } } : {}),
   };
 }

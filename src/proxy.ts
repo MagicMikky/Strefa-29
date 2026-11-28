@@ -1,3 +1,4 @@
+import { localeFromPath, stripLocale } from "@/lib/i18n/config";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
@@ -7,17 +8,17 @@ function hasSessionCookie(request: NextRequest): boolean {
 
 export function proxy(request: NextRequest) {
   const original = request.nextUrl.pathname;
-  const english = original === "/en" || original.startsWith("/en/");
-  const pathname = english ? original.slice(3) || "/" : original;
+  const locale = localeFromPath(original);
+  const pathname = stripLocale(original);
   // Never expose API or staff endpoints through a translated alias.
-  if (english && /^\/(?:panel|api|_next|dokumenty|gallery)(?:\/|$)/.test(pathname)) {
+  if (locale !== "pl" && /^\/(?:panel|api|_next|dokumenty|gallery)(?:\/|$)/.test(pathname)) {
     const target = request.nextUrl.clone();
     target.pathname = pathname;
     target.host = request.headers.get("host") ?? target.host;
     return NextResponse.redirect(target);
   }
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-strefa-locale", english ? "en" : "pl");
+  requestHeaders.set("x-strefa-locale", locale);
   requestHeaders.set("x-strefa-pathname", pathname);
   let response = NextResponse.next({ request: { headers: requestHeaders } });
   const panel = pathname === "/panel" || pathname.startsWith("/panel/");
@@ -29,7 +30,7 @@ export function proxy(request: NextRequest) {
     response.headers.set("Cache-Control", "private, no-store");
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
   }
-  response.headers.set("Content-Language", english ? "en" : "pl");
+  response.headers.set("Content-Language", locale);
   return response;
 }
 
